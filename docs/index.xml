@@ -12,7 +12,7 @@
 <generator>quarto-1.8.25</generator>
 <lastBuildDate>Wed, 02 Dec 2026 05:00:00 GMT</lastBuildDate>
 <item>
-  <title>Counterfactual Prediction and Simulation with SEMs in RTMB”</title>
+  <title>Counterfactual Prediction and Simulation with SEMs in RTMB</title>
   <dc:creator>Jarrett Byrnes</dc:creator>
   <link>https://imachordata.com/posts/20261202_sem_simulation.html</link>
   <description><![CDATA[ 
@@ -826,16 +826,16 @@ background-color: null;
 font-style: inherit;">1</span>]]</span></code></pre></div></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>$cover
-[1] 1.383225
+[1] 0.8335565
 
 $rich
-[1] 54
+[1] 36
 
 $cover_hat
-[1] 0.806402
+[1] 0.8356141
 
 $rich_hat
-[1] 53.61631</code></pre>
+[1] 53.26819</code></pre>
 </div>
 </div>
 <p>We are left with a list which we can merge into a data frame, iterate over, and calculate the means and SD (or CIs) of.</p>
@@ -922,10 +922,10 @@ font-style: inherit;">0.755</span>),</span>
 <pre><code># A tibble: 4 × 5
   parameter estimate std_error lower_ci upper_ci
   &lt;chr&gt;        &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;
-1 cover        0.807    0.291     0.257    1.01 
-2 cover_hat    0.823    0.0405    0.741    0.851
-3 rich        54.6     15.8      26       65    
-4 rich_hat    54.9      2.29     50.5     56.5  </code></pre>
+1 cover        0.826    0.293     0.236    1.04 
+2 cover_hat    0.821    0.0412    0.739    0.849
+3 rich        55.5     16.9      28       65.2  
+4 rich_hat    54.9      2.39     50.2     56.6  </code></pre>
 </div>
 </div>
 <p>What is interesting about this is twofold. One, you can see the impact of the additional variation on the SE and CIs. But even moreso, note the change in the mean estimate of the predicted richness. It’s non-trivial! And that’s for this well fit relationship. So, important to do going forward!</p>

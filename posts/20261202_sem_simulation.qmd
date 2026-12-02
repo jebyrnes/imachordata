@@ -1,5 +1,5 @@
 ---
-title: Counterfactual Prediction and Simulation with SEMs in RTMB"
+title: "Counterfactual Prediction and Simulation with SEMs in RTMB"
 author: "Jarrett Byrnes"
 date: '2026-12-02'
 warning: false
