@@ -106,6 +106,35 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <meta property="og:title" content="Counterfactual Prediction and Simulation with SEMs in RTMB – I’m a Chordata! Urochordata!">
 <meta property="og:description" content="Marine Data Science for All, Regardless of Backbone!">
@@ -320,7 +349,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="onwards-to-prediction" class="level2">
 <h2 class="anchored" data-anchor-id="onwards-to-prediction">Onwards to Prediction!</h2>
 <p>But, let’s say we want to make a prediction. Using our logic from <a href="https://imachordata.com/posts/20261107_exploring_rtmb_linear_regression.html#plot-new-data-counterfactuals">predictions for regression</a> we need to put in NAs for values we are predicting to. But, then we’re left with the usual conundrum - only now it’s compounded. What is our source of variability that we wish to propagate through the network? Do we want to look at our fit predictions, propagating only coefficient uncertainty? Or do we want to pull in residual variation? While in a single response variable framework, this question is fairly straightforward - fit or prediction error - in SEM it has real consequences. Let’s think about them for a moment.</p>
-<p><strong>Propagate coefficient uncertainty</strong> - OK, if this is all you want to do, again, makes sense going from a predictor variable to a response. But, in an SEM, we are faced with a real issue. Let’s say you have a -&gt; b -&gt; c.&nbsp;If you predict b from a, do you 1) predict c from the mean value of the prediction in b and use coefficient uncertainty? Or, do you 2) predict c using the prediction of b, its uncertainty, and then the uncertainty in the coefficient for b? I think most of us would answer 2 (right?) This raises a third issue, however. 3) What then does the prediction of c mean? The predicted value would be the estimate of c conditioned on the residual value of b being set to 0. Thus c is <em>only</em> influenced by variables in the system, and there are no other outside influences. In a system of linear equations, or one where error is very small, this is fine, as the average will at least still be the same. However, as soon as we introduce nonlinearities, this becomes problematic due to Jensen’s inequality. ${f(x)} f({x})$.</p>
+<p><strong>Propagate coefficient uncertainty</strong> - OK, if this is all you want to do, again, makes sense going from a predictor variable to a response. But, in an SEM, we are faced with a real issue. Let’s say you have a -&gt; b -&gt; c.&nbsp;If you predict b from a, do you 1) predict c from the mean value of the prediction in b and use coefficient uncertainty? Or, do you 2) predict c using the prediction of b, its uncertainty, and then the uncertainty in the coefficient for b? I think most of us would answer 2 (right?) This raises a third issue, however. 3) What then does the prediction of c mean? The predicted value would be the estimate of c conditioned on the residual value of b being set to 0. Thus c is <em>only</em> influenced by variables in the system, and there are no other outside influences. In a system of linear equations, or one where error is very small, this is fine, as the average will at least still be the same. However, as soon as we introduce nonlinearities, this becomes problematic due to Jensen’s inequality: <span class="math inline">\(\bar{f(x)} \ne f(\bar{x})\)</span></p>
 <p>So, ok, should we <em>propagate residual uncertainty</em> as well? For correct intervals for prediction of actual values instead of just trying to understand how the influence of a change in a variable wends its way through a network of effects - as we did when <a href="https://imachordata.com/posts/20261120_piecewise_sem_rtmb.html#direct-indirect-and-total-effects">decomposing total, direct, and indirect effects previously</a> - then we have to consider the unmeasured residual influences in the model. Further, we might even want to consider proper <em>propagate both coefficient and residual uncertainty</em> to get the correct intervals here. Three layers of tasks!</p>
 <p>Fortunately, it’s not a horrible task. We can build a model that outputs a few different responses - first, our values based on just propagating parameter uncertainty. This is just calculating effects through using fitted - <code>*_hat</code> - values. So, we might think we should build a model like so:</p>
 <div class="cell">
@@ -425,7 +454,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Huh? Why? Well, two problems. First, <code>sdreport()</code> - or rather, the summary of the sdreport - will only give us information about the fit values and error. And - BIGGER PROBLEM - the values of richness and its error will be wrong.</p>
 <p><em>gasp</em></p>
 <p>Why?</p>
-<p>${f(x)} f({x})$ - DAMN YOU JENSEN!</p>
+<p><span class="math inline">\(\bar{f(x)} \ne f(\bar{x})\)</span> - DAMN YOU JENSEN!</p>
 <p><code>summary.sdreport()</code> is using the delta method, an approximation. It is using mean fit values and not propagating the parameter uncertainty’s effects on cover for its calculations of its effects on richness.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>pred_values <span class="ot">&lt;-</span> </span>
@@ -499,16 +528,16 @@ log_theta                0.0000     4e-02</code></pre>
 <span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>sim_draws[[<span class="dv">1</span>]]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>$cover
-[1] 0.8335565
+[1] 0.8192588
 
 $rich
-[1] 36
+[1] 65
 
 $cover_hat
-[1] 0.8356141
+[1] 0.8140125
 
 $rich_hat
-[1] 53.26819</code></pre>
+[1] 55.88277</code></pre>
 </div>
 </div>
 <p>We are left with a list which we can merge into a data frame, iterate over, and calculate the means and SD (or CIs) of.</p>
@@ -527,10 +556,10 @@ $rich_hat
 <pre><code># A tibble: 4 × 5
   parameter estimate std_error lower_ci upper_ci
   &lt;chr&gt;        &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;
-1 cover        0.826    0.293     0.236    1.04 
-2 cover_hat    0.821    0.0412    0.739    0.849
-3 rich        55.5     16.9      28       65.2  
-4 rich_hat    54.9      2.39     50.2     56.6  </code></pre>
+1 cover        0.825    0.288     0.277    1.01 
+2 cover_hat    0.824    0.0410    0.743    0.852
+3 rich        55.0     16.4      28       65    
+4 rich_hat    55.0      2.46     50.4     56.6  </code></pre>
 </div>
 </div>
 <p>What is interesting about this is twofold. One, you can see the impact of the additional variation on the SE and CIs. But even moreso, note the change in the mean estimate of the predicted richness. It’s non-trivial! And that’s for this well fit relationship. So, important to do going forward!</p>

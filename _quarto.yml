@@ -35,7 +35,7 @@ format:
     #  - no $...$ math (the posts contain R code like df$x that must not become math)
     #  - an image on its own line is NOT turned into a captioned figure
     #  - bare URLs become links
-    from: markdown-tex_math_dollars-implicit_figures+autolink_bare_uris
+    #from: markdown-tex_math_dollars-implicit_figures+autolink_bare_uris
     toc: false
     highlight-style: github
     code-overflow: scroll
