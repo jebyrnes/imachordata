@@ -41,20 +41,19 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-065a5179aebd64318d7ea99d77b64a9e.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-9c01d5dd1e2efcfab7dd028f3fb3a506.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-a81b9b98be1dea8da8e71455699315c6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
-  "location": "sidebar",
+  "location": "navbar",
   "copy-button": false,
   "collapse-after": 3,
-  "panel-placement": "start",
-  "type": "textbox",
+  "panel-placement": "end",
+  "type": "overlay",
   "limit": 50,
   "keyboard-shortcut": [
     "f",
     "/",
     "s"
   ],
-  "show-item-context": false,
   "language": {
     "search-no-results-text": "No results",
     "search-matching-documents-text": "matching documents",
@@ -97,6 +96,7 @@ ul.task-list li input[type="checkbox"] {
       <a class="header-btn" href="../categories/">Categories</a>
       <a class="header-btn" href="https://bsky.app/profile/jebyrnes.bsky.social">Bluesky</a>
       <a class="header-btn" href="https://celp-lab.org">Lab Site</a>
+      <div class="header-btn" id="quarto-search" title="Search"></div>
     </div>
   </section>
 </header>
@@ -156,14 +156,10 @@ ul.task-list li input[type="checkbox"] {
 <p>Let’s take that one step further. Let’s suppose A and B are both in a plot. But sequence A has 10x the abundance of sequence B. Furthermore, in a second plot, both are present, but sequence B is 10x more abundant. Again, one species or two?</p>
 <p>The approach I want to lay out here answers this using a slight modification of Allesina and Pasqual’s framework. Namely, we’re going to look at patterns of association, sequence similarity, and abundances to define OTUs.</p>
 <p><strong>The Association Part</strong> At the core of Allesina and Pasqual’s framework is the following observation. Let’s say you are dealing with a food web. You’ve got all sorts of directed connections of species A eating species B. Now, let’s say you want to define two trophic groups. Definitions of predator, prey, etc., are not important here. Just that in each group, you’ll have one set of species that eats species in the other group, and vice-versa. Like in this diagram:</p>
-<div id="fig-539a35d47e664c97a50115a146a7f1bd-1" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-539a35d47e664c97a50115a146a7f1bd-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="http://www.imachordata.com/wp-content/uploads/2013/04/Screen-shot-2013-04-08-at-3.07.42-PM-300x132.jpg" id="fig-539a35d47e664c97a50115a146a7f1bd-1" class="img-fluid figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-539a35d47e664c97a50115a146a7f1bd-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Screen shot 2013-04-08 at 3.07.42 PM
-</figcaption>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="http://www.imachordata.com/wp-content/uploads/2013/04/Screen-shot-2013-04-08-at-3.07.42-PM-300x132.jpg" class="img-fluid figure-img"></p>
+<figcaption>Screen shot 2013-04-08 at 3.07.42 PM</figcaption>
 </figure>
 </div>
 <p>So far, so good, yes? Now, the question is, which of these is a better is a better descriptor of the structure of the network, after penalizing for complexity. I.e., we want a general schema. Is the amount of information lost by grouping things a-ok, given that we’ve reduced the complexity of out model of how the world works?</p>
@@ -192,14 +188,10 @@ Screen shot 2013-04-08 at 3.07.42 PM
 <p>OK, so, how to we get that p(abundances) aka L(parameters | observed abundances)?</p>
 <p>I’m going to throw out a proposal. I’m totally game to hear others, but I think this is reasonable.</p>
 <p>If two sequences are indeed the same OTU, they should respond in similar ways to environmental variation. Thus, you should have an equal probability, if you were to sample random individuals from a group in one plot, of drawing either species. So, in the figure below, on the left, the two sequences (in red), even though they both associate with this one site, are different OTUs. Or, rather, it is highly unlikely they are from the same OTU. On the right, they are likely from the same OTU.</p>
-<div id="fig-539a35d47e664c97a50115a146a7f1bd-2" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-539a35d47e664c97a50115a146a7f1bd-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="http://www.imachordata.com/wp-content/uploads/2013/04/Screen-shot-2013-04-08-at-3.07.47-PM.jpg" id="fig-539a35d47e664c97a50115a146a7f1bd-2" class="img-fluid figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-539a35d47e664c97a50115a146a7f1bd-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Screen shot 2013-04-08 at 3.07.47 PM
-</figcaption>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="http://www.imachordata.com/wp-content/uploads/2013/04/Screen-shot-2013-04-08-at-3.07.47-PM.jpg" class="img-fluid figure-img"></p>
+<figcaption>Screen shot 2013-04-08 at 3.07.47 PM</figcaption>
 </figure>
 </div>
 <p>This is great, as we now have a parameter for each group-plot combination: the probability of drawing and individual with one of the sequences within a group. And we’re defining that probability as 1/number of sequences in a group. It’s rolling a dice. And we’re rolling it the number of times as we have total ‘individuals’ observed. So, for each sequences, we have a probability of drawing it, and a number of dice rolls…and we should be able to calculate a p(sequence | p(i in j in plot q)) which is the same as Likelihood(p(i in j in plot q) | sequence). I’ll call like Likelihood(abundance ijq). Using a(iq) as the abundance of species i in plot q and A(jq) is the abundance of all species in group j in plot q and S(jq) is the number of sequence types in group j in plot q</p>

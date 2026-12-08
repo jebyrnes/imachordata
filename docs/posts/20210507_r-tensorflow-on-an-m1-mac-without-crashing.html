@@ -44,20 +44,19 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-065a5179aebd64318d7ea99d77b64a9e.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-9c01d5dd1e2efcfab7dd028f3fb3a506.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-a81b9b98be1dea8da8e71455699315c6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
-  "location": "sidebar",
+  "location": "navbar",
   "copy-button": false,
   "collapse-after": 3,
-  "panel-placement": "start",
-  "type": "textbox",
+  "panel-placement": "end",
+  "type": "overlay",
   "limit": 50,
   "keyboard-shortcut": [
     "f",
     "/",
     "s"
   ],
-  "show-item-context": false,
   "language": {
     "search-no-results-text": "No results",
     "search-matching-documents-text": "matching documents",
@@ -103,6 +102,7 @@ ul.task-list li input[type="checkbox"] {
       <a class="header-btn" href="../categories/">Categories</a>
       <a class="header-btn" href="https://bsky.app/profile/jebyrnes.bsky.social">Bluesky</a>
       <a class="header-btn" href="https://celp-lab.org">Lab Site</a>
+      <div class="header-btn" id="quarto-search" title="Search"></div>
     </div>
   </section>
 </header>
@@ -171,8 +171,8 @@ ul.task-list li input[type="checkbox"] {
 <p>I am not 100% sure if it’s using my GPU…. if anyone has any comments on that, let me know. The guide below is likely not perfect, might not work for everyone, but, it worked for me? This is distilled from <a href="https://github.com/rstudio/keras/issues/1165">this thread</a>. So, here you go.</p>
 <ol type="1">
 <li><p>Go through the instruction to <a href="https://medium.com/codex/installing-tensorflow-on-m1-macs-958767a7a4b3">install Tensorflow on an M1 Mac from here</a>. Note, I called the environment I created <code>tf_env</code>.</p></li>
-<li><p>Install one of the arm64 nightly builds at <a href="https://mac.r-project.org/" class="uri">https://mac.r-project.org/</a> - I’m using 4.1. Oh hey, hi new pipe operator! Or, er, <code>new_pipe_operator |&gt; hello()</code>.</p></li>
-<li><p>Install a daily build of Rstudio for OSX from <a href="https://dailies.rstudio.com/" class="uri">https://dailies.rstudio.com/</a> so it can handle the new version of R.</p></li>
+<li><p>Install one of the arm64 nightly builds at https://mac.r-project.org/ - I’m using 4.1. Oh hey, hi new pipe operator! Or, er, <code>new_pipe_operator |&gt; hello()</code>.</p></li>
+<li><p>Install a daily build of Rstudio for OSX from https://dailies.rstudio.com/ so it can handle the new version of R.</p></li>
 <li><p>To test, run Rstudio, and type <code>version</code> to make sure your arch is aarch64.</p></li>
 <li><p>OK, in your terminal, run <code>conda activate tf_env</code> - or whatever you named your environment for tensorflow in for #1.</p></li>
 <li><p>To open Rstudio from the environment, run <code>open -na rstudio</code></p></li>
@@ -186,14 +186,10 @@ use_python("~/miniforge3/bin/python")
 use_condaenv("tf_env")</code></pre>
 <p>with the later two getting you all good and set.</p>
 <p>And then - boom - it will run! I was never so happy as to see a successful run.</p>
-<div id="fig-539a35d47e664c97a50115a146a7f1bd-1" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-539a35d47e664c97a50115a146a7f1bd-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="files/20210507_r-tensorflow-on-an-m1-mac-without-crashing/images/tensorflow_lives.png" id="fig-539a35d47e664c97a50115a146a7f1bd-1" class="img-fluid figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-539a35d47e664c97a50115a146a7f1bd-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Look at tensorflow go!
-</figcaption>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="files/20210507_r-tensorflow-on-an-m1-mac-without-crashing/images/tensorflow_lives.png" class="img-fluid figure-img"></p>
+<figcaption>Look at tensorflow go!</figcaption>
 </figure>
 </div>
 <p>Now, are there likely some problems here? Maybe! I’d love to know, and I will edit the post as any that are relevant updates come in!</p>

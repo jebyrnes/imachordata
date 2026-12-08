@@ -76,20 +76,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-065a5179aebd64318d7ea99d77b64a9e.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-9c01d5dd1e2efcfab7dd028f3fb3a506.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-a81b9b98be1dea8da8e71455699315c6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
-  "location": "sidebar",
+  "location": "navbar",
   "copy-button": false,
   "collapse-after": 3,
-  "panel-placement": "start",
-  "type": "textbox",
+  "panel-placement": "end",
+  "type": "overlay",
   "limit": 50,
   "keyboard-shortcut": [
     "f",
     "/",
     "s"
   ],
-  "show-item-context": false,
   "language": {
     "search-no-results-text": "No results",
     "search-matching-documents-text": "matching documents",
@@ -132,6 +131,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <a class="header-btn" href="../categories/">Categories</a>
       <a class="header-btn" href="https://bsky.app/profile/jebyrnes.bsky.social">Bluesky</a>
       <a class="header-btn" href="https://celp-lab.org">Lab Site</a>
+      <div class="header-btn" id="quarto-search" title="Search"></div>
     </div>
   </section>
 </header>
@@ -227,14 +227,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="do">## Feature type: wkbPolygon with 2 dimensions</span></span>
 <span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(regions)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div id="fig-539a35d47e664c97a50115a146a7f1bd-1" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-539a35d47e664c97a50115a146a7f1bd-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="http://www.imachordata.com/wp-content/uploads/2015/03/unnamed-chunk-3-1.png" id="fig-539a35d47e664c97a50115a146a7f1bd-1" class="img-fluid figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-539a35d47e664c97a50115a146a7f1bd-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-unnamed-chunk-3-1
-</figcaption>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="http://www.imachordata.com/wp-content/uploads/2015/03/unnamed-chunk-3-1.png" class="img-fluid figure-img"></p>
+<figcaption>unnamed-chunk-3-1</figcaption>
 </figure>
 </div>
 <p>WHOAH! Cool. Regions! In the ocean! Nice! What a beautiful simple little plot. Again, well and good. But…..what can we do with this? Well, a quick call to <em>class</em> shows us that regions is a <em>SpatialPolygonsDataFrame</em>. Which of course has it’s own plotting methods, and such. So, you could fill some things, make some borders, overlay - the sky’s the limit. But, there are two things I want to show you how to do to make your life more flexible.</p>
@@ -284,14 +280,10 @@ unnamed-chunk-3-1
 <span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(provinces, <span class="at">lwd=</span><span class="dv">2</span>, <span class="at">border=</span><span class="st">"red"</span>, <span class="at">main=</span><span class="st">"Province"</span>)</span>
 <span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(realms, <span class="at">lwd=</span><span class="dv">2</span>, <span class="at">border=</span><span class="st">"blue"</span>, <span class="at">main=</span><span class="st">"Realm"</span>)</span>
 <span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow=</span><span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div id="fig-539a35d47e664c97a50115a146a7f1bd-2" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-539a35d47e664c97a50115a146a7f1bd-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="http://www.imachordata.com/wp-content/uploads/2015/03/unnamed-chunk-8-1.png" id="fig-539a35d47e664c97a50115a146a7f1bd-2" class="img-fluid figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-539a35d47e664c97a50115a146a7f1bd-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-unnamed-chunk-8-1
-</figcaption>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="http://www.imachordata.com/wp-content/uploads/2015/03/unnamed-chunk-8-1.png" class="img-fluid figure-img"></p>
+<figcaption>unnamed-chunk-8-1</figcaption>
 </figure>
 </div>
 <p>Lovely.</p>
@@ -328,25 +320,17 @@ unnamed-chunk-8-1
 <span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_equal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Note that there’s a fill=NA argument? That’s where I could put something like coefficient from that joined data, or temperature, or whatever I’ve tacked on to the whole shebang. Let’s see what they look like in ggplot2.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>base_ecoregion_ggplot <span class="sc">+</span> <span class="fu">ggtitle</span>(<span class="st">"Ecoregions"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div id="fig-539a35d47e664c97a50115a146a7f1bd-3" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-539a35d47e664c97a50115a146a7f1bd-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="http://www.imachordata.com/wp-content/uploads/2015/03/unnamed-chunk-13-1.png" id="fig-539a35d47e664c97a50115a146a7f1bd-3" class="img-fluid figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-539a35d47e664c97a50115a146a7f1bd-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-unnamed-chunk-13-1
-</figcaption>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="http://www.imachordata.com/wp-content/uploads/2015/03/unnamed-chunk-13-1.png" class="img-fluid figure-img"></p>
+<figcaption>unnamed-chunk-13-1</figcaption>
 </figure>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>base_province_ggplot <span class="sc">+</span> <span class="fu">ggtitle</span>(<span class="st">"Provinces"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div id="fig-539a35d47e664c97a50115a146a7f1bd-4" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-539a35d47e664c97a50115a146a7f1bd-4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="http://www.imachordata.com/wp-content/uploads/2015/03/unnamed-chunk-13-2.png" id="fig-539a35d47e664c97a50115a146a7f1bd-4" class="img-fluid figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-539a35d47e664c97a50115a146a7f1bd-4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-unnamed-chunk-13-2
-</figcaption>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="http://www.imachordata.com/wp-content/uploads/2015/03/unnamed-chunk-13-2.png" class="img-fluid figure-img"></p>
+<figcaption>unnamed-chunk-13-2</figcaption>
 </figure>
 </div>
 <p>So what’s the advantage of putting them into ggplot? Well, besides using all of the graphical aestehtics for your polygon fills and paths, you can add points (say, sites), lines, or whatnot. One example could be, let’s say you wanted to visualize the borders of land (and countries!) on the map with ecoregions. Cool! Let’s get the worldmap, turn it into a data frame, and then add a geom_path with the world map on it.</p>
@@ -356,14 +340,10 @@ unnamed-chunk-13-2
 <span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>base_province_ggplot<span class="sc">+</span></span>
 <span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_path</span>(<span class="at">data=</span>worldmap.df, <span class="fu">aes</span>(<span class="at">x=</span>longitude, <span class="at">y=</span>latitude, <span class="at">group=</span><span class="cn">NULL</span>), <span class="at">color=</span><span class="st">"darkgreen"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div id="fig-539a35d47e664c97a50115a146a7f1bd-5" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-539a35d47e664c97a50115a146a7f1bd-5-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="http://www.imachordata.com/wp-content/uploads/2015/03/unnamed-chunk-14-1.png" id="fig-539a35d47e664c97a50115a146a7f1bd-5" class="img-fluid figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-539a35d47e664c97a50115a146a7f1bd-5-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-unnamed-chunk-14-1
-</figcaption>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="http://www.imachordata.com/wp-content/uploads/2015/03/unnamed-chunk-14-1.png" class="img-fluid figure-img"></p>
+<figcaption>unnamed-chunk-14-1</figcaption>
 </figure>
 </div>
 <p>The possibilities really are endless at this point for cool visualizations.</p>
@@ -385,14 +365,10 @@ unnamed-chunk-14-1
 <span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>       <span class="fu">geom_path</span>(<span class="at">color=</span><span class="st">"black"</span>) <span class="sc">+</span></span>
 <span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>       <span class="fu">coord_equal</span>() <span class="sc">+</span></span>
 <span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>       <span class="fu">scale_fill_gradientn</span>(<span class="at">colours=</span><span class="fu">brewer.pal</span>(<span class="dv">11</span>, <span class="st">"Spectral"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div id="fig-539a35d47e664c97a50115a146a7f1bd-6" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-539a35d47e664c97a50115a146a7f1bd-6-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="http://www.imachordata.com/wp-content/uploads/2015/03/Screen-Shot-2015-03-28-at-11.38.02-AM-1024x587.jpg" id="fig-539a35d47e664c97a50115a146a7f1bd-6" class="img-fluid figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-539a35d47e664c97a50115a146a7f1bd-6-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Screen Shot 2015-03-28 at 11.38.02 AM
-</figcaption>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="http://www.imachordata.com/wp-content/uploads/2015/03/Screen-Shot-2015-03-28-at-11.38.02-AM-1024x587.jpg" class="img-fluid figure-img"></p>
+<figcaption>Screen Shot 2015-03-28 at 11.38.02 AM</figcaption>
 </figure>
 </div>
 <p>Next time, Leaflet! If I can figure out how to post it’s output. And for those of you who don’t know leaflet, prepare to be wowed.</p>

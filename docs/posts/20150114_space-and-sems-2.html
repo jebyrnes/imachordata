@@ -76,20 +76,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-065a5179aebd64318d7ea99d77b64a9e.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-9c01d5dd1e2efcfab7dd028f3fb3a506.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-a81b9b98be1dea8da8e71455699315c6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
-  "location": "sidebar",
+  "location": "navbar",
   "copy-button": false,
   "collapse-after": 3,
-  "panel-placement": "start",
-  "type": "textbox",
+  "panel-placement": "end",
+  "type": "overlay",
   "limit": 50,
   "keyboard-shortcut": [
     "f",
     "/",
     "s"
   ],
-  "show-item-context": false,
   "language": {
     "search-no-results-text": "No results",
     "search-matching-documents-text": "matching documents",
@@ -132,6 +131,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <a class="header-btn" href="../categories/">Categories</a>
       <a class="header-btn" href="https://bsky.app/profile/jebyrnes.bsky.social">Bluesky</a>
       <a class="header-btn" href="https://celp-lab.org">Lab Site</a>
+      <div class="header-btn" id="quarto-search" title="Search"></div>
     </div>
   </section>
 </header>
@@ -202,14 +202,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>(<span class="at">base_size=</span><span class="dv">18</span>) <span class="sc">+</span></span>
 <span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_size_continuous</span>(<span class="st">"Index of Wetness"</span>, <span class="at">range=</span><span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">10</span>)) <span class="sc">+</span></span>
 <span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_gradient</span>(<span class="st">"NDVI"</span>, <span class="at">low=</span><span class="st">"lightgreen"</span>, <span class="at">high=</span><span class="st">"darkgreen"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div id="fig-539a35d47e664c97a50115a146a7f1bd-1" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-539a35d47e664c97a50115a146a7f1bd-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="http://www.imachordata.com/wp-content/uploads/2015/01/visualize-data-1.png" id="fig-539a35d47e664c97a50115a146a7f1bd-1" class="img-fluid figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-539a35d47e664c97a50115a146a7f1bd-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-visualize-data-1
-</figcaption>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="http://www.imachordata.com/wp-content/uploads/2015/01/visualize-data-1.png" class="img-fluid figure-img"></p>
+<figcaption>visualize-data-1</figcaption>
 </figure>
 </div>
 <p>So, there are both clear associations of variables, but also a good bit of spatial structure. Ruh roh! Well, maybe it’s all in the drivers. Let’s build a model where NDVI is affected by species richness (nTot), wetness (Wet), and climate (T61) and richness is itself also affected by climate.</p>
@@ -236,14 +232,10 @@ visualize-data-1
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="fu">qplot</span>(x, y, <span class="at">data=</span>boreal, <span class="at">color=</span>borRes<span class="sc">$</span>NDVI, <span class="at">size=</span><span class="fu">I</span>(<span class="dv">5</span>)) <span class="sc">+</span></span>
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>(<span class="at">base_size=</span><span class="dv">17</span>) <span class="sc">+</span></span>
 <span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_gradient</span>(<span class="st">"NDVI Residual"</span>, <span class="at">low=</span><span class="st">"blue"</span>, <span class="at">high=</span><span class="st">"yellow"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div id="fig-539a35d47e664c97a50115a146a7f1bd-2" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-539a35d47e664c97a50115a146a7f1bd-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="http://www.imachordata.com/wp-content/uploads/2015/01/residuals-1.png" id="fig-539a35d47e664c97a50115a146a7f1bd-2" class="img-fluid figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-539a35d47e664c97a50115a146a7f1bd-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-residuals-1
-</figcaption>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="http://www.imachordata.com/wp-content/uploads/2015/01/residuals-1.png" class="img-fluid figure-img"></p>
+<figcaption>residuals-1</figcaption>
 </figure>
 </div>
 <p>Well…sort of. A clearer way to see this that I like is just to see signs of residuals.</p>
@@ -251,14 +243,10 @@ residuals-1
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">qplot</span>(x, y, <span class="at">data=</span>boreal, <span class="at">color=</span>borRes<span class="sc">$</span>NDVI<span class="sc">&gt;</span><span class="dv">0</span>, <span class="at">size=</span><span class="fu">I</span>(<span class="dv">5</span>)) <span class="sc">+</span></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>(<span class="at">base_size=</span><span class="dv">17</span>) <span class="sc">+</span></span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="st">"NDVI Residual &gt;0"</span>, <span class="at">values=</span><span class="fu">c</span>(<span class="st">"blue"</span>, <span class="st">"red"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div id="fig-539a35d47e664c97a50115a146a7f1bd-3" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-539a35d47e664c97a50115a146a7f1bd-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="http://www.imachordata.com/wp-content/uploads/2015/01/residual-analysis-sign-1.png" id="fig-539a35d47e664c97a50115a146a7f1bd-3" class="img-fluid figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-539a35d47e664c97a50115a146a7f1bd-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-residual-analysis-sign-1
-</figcaption>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="http://www.imachordata.com/wp-content/uploads/2015/01/residual-analysis-sign-1.png" class="img-fluid figure-img"></p>
+<figcaption>residual-analysis-sign-1</figcaption>
 </figure>
 </div>
 <p>OK, we can clearly see the positive residuals clustering on the corners, and negatives ones more prevalent in the middle. Sort of. Are they really? Well, we can correct for them one we know the degree of spatial autocorrelation, Moran’s I. To do this, there are a few steps. First, calculate the spatial weight matrix - essentially, the inverse of the distance between any pair of points. Close points should have a lower weight on the resulting analyses than nearer points.</p>

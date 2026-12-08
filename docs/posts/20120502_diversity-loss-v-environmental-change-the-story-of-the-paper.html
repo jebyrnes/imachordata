@@ -42,20 +42,19 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-065a5179aebd64318d7ea99d77b64a9e.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-9c01d5dd1e2efcfab7dd028f3fb3a506.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-a81b9b98be1dea8da8e71455699315c6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
-  "location": "sidebar",
+  "location": "navbar",
   "copy-button": false,
   "collapse-after": 3,
-  "panel-placement": "start",
-  "type": "textbox",
+  "panel-placement": "end",
+  "type": "overlay",
   "limit": 50,
   "keyboard-shortcut": [
     "f",
     "/",
     "s"
   ],
-  "show-item-context": false,
   "language": {
     "search-no-results-text": "No results",
     "search-matching-documents-text": "matching documents",
@@ -98,6 +97,7 @@ ul.task-list li input[type="checkbox"] {
       <a class="header-btn" href="../categories/">Categories</a>
       <a class="header-btn" href="https://bsky.app/profile/jebyrnes.bsky.social">Bluesky</a>
       <a class="header-btn" href="https://celp-lab.org">Lab Site</a>
+      <div class="header-btn" id="quarto-search" title="Search"></div>
     </div>
   </section>
 </header>
@@ -164,14 +164,10 @@ ul.task-list li input[type="checkbox"] {
 <p>Why not look at the whole range of species loss scenarios. Bruce Hungate, Carol, Dave and I figured out a way to look at slices of the data that simulate some relevant range of species loss and applied a nonlinear model shown to fit species loss data quite well to generate a loss-productivity curve. The curve showed that, if you lose a few species, meh! Some productivity is lost, but no big whoop. But as you start losing more and more, the problem of species loss starts to compound. Like the interest rate from hell, more species lost means exponentially more plant production lost.</p>
 <p>We still struggled with visualization (hey, infographics people, any ideas), but the figure that we ended up producing I think gets the point across nicely.</p>
 <div class="wp-caption aligncenter" style="width: 600px;">
-<div id="fig-539a35d47e664c97a50115a146a7f1bd-1" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-539a35d47e664c97a50115a146a7f1bd-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="http://www.imachordata.com/wp-content/uploads/2012/04/Screen-shot-2012-04-26-at-10.46.10-AM.jpg" id="fig-539a35d47e664c97a50115a146a7f1bd-1" class="img-fluid figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-539a35d47e664c97a50115a146a7f1bd-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 1 from the paper
-</figcaption>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="http://www.imachordata.com/wp-content/uploads/2012/04/Screen-shot-2012-04-26-at-10.46.10-AM.jpg" class="img-fluid figure-img"></p>
+<figcaption>Figure 1 from the paper</figcaption>
 </figure>
 </div>
 <p>Changes in primary production as a function of per cent local species loss or the application of an environmental change treatment. The line with the confidence interval around it shows the effect of diversity loss. The think no-CI curve is its mirror image so that we can easily compare effect magnitude to types of environmental change that differ in the sign of their effect. Anything in red is a negative effect on productivity. E.g., drought and diversity loss both have negative effects. Anything in blue is a positive effect. E.g., if you add nitrogen and phosphorous, you boost productivity by quite a bit. Y-axis is in units of log response ratios. Any designers in the house with an even slicker way of presenting this, email me!</p>

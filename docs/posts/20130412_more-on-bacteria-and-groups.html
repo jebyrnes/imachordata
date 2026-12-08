@@ -41,20 +41,19 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-065a5179aebd64318d7ea99d77b64a9e.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-9c01d5dd1e2efcfab7dd028f3fb3a506.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-a81b9b98be1dea8da8e71455699315c6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
-  "location": "sidebar",
+  "location": "navbar",
   "copy-button": false,
   "collapse-after": 3,
-  "panel-placement": "start",
-  "type": "textbox",
+  "panel-placement": "end",
+  "type": "overlay",
   "limit": 50,
   "keyboard-shortcut": [
     "f",
     "/",
     "s"
   ],
-  "show-item-context": false,
   "language": {
     "search-no-results-text": "No results",
     "search-matching-documents-text": "matching documents",
@@ -97,6 +96,7 @@ ul.task-list li input[type="checkbox"] {
       <a class="header-btn" href="../categories/">Categories</a>
       <a class="header-btn" href="https://bsky.app/profile/jebyrnes.bsky.social">Bluesky</a>
       <a class="header-btn" href="https://celp-lab.org">Lab Site</a>
+      <div class="header-btn" id="quarto-search" title="Search"></div>
     </div>
   </section>
 </header>
@@ -149,14 +149,10 @@ ul.task-list li input[type="checkbox"] {
 <p>In the analysis I’m doing, interesting, the results do change a bit such that the original network only results are confirmed.</p>
 <p>I am having one funny thing, though, which I can’t lock down. Namely, the no-group option always has the lowest AIC once I include abundances - and this is true both for binomial and Poisson distributions. Not sure what that is about. I’ve put the code for all of this <a href="https://github.com/jebyrnes/otu-frontiers">here</a> and made a sample script below. This doesn’t reproduce the behavior, but, still. Not quite sure what this blip is about.</p>
 <p>For the sample script, we have five species and three possible grouping structures. It looks like this, where red nodes are species or groups and blue nodes are sites:</p>
-<div id="fig-539a35d47e664c97a50115a146a7f1bd-1" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-539a35d47e664c97a50115a146a7f1bd-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="http://www.imachordata.com/wp-content/uploads/2013/04/Screen-Shot-2013-04-12-at-4.32.50-PM.jpg" id="fig-539a35d47e664c97a50115a146a7f1bd-1" class="img-fluid figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-539a35d47e664c97a50115a146a7f1bd-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Screen Shot 2013-04-12 at 4.32.50 PM
-</figcaption>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="http://www.imachordata.com/wp-content/uploads/2013/04/Screen-Shot-2013-04-12-at-4.32.50-PM.jpg" class="img-fluid figure-img"></p>
+<figcaption>Screen Shot 2013-04-12 at 4.32.50 PM</figcaption>
 </figure>
 </div>
 <p>And the data looks like this</p>

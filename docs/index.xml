@@ -25,6 +25,7 @@
       <a class="header-btn" href="../categories/">Categories</a>
       <a class="header-btn" href="https://bsky.app/profile/jebyrnes.bsky.social">Bluesky</a>
       <a class="header-btn" href="https://celp-lab.org">Lab Site</a>
+      <div class="header-btn" id="quarto-search" title="Search"></div>
     </div>
   </section>
 </header>
@@ -826,16 +827,16 @@ background-color: null;
 font-style: inherit;">1</span>]]</span></code></pre></div></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>$cover
-[1] 0.8192588
+[1] 0.9409882
 
 $rich
-[1] 65
+[1] 61
 
 $cover_hat
-[1] 0.8140125
+[1] 0.8389168
 
 $rich_hat
-[1] 55.88277</code></pre>
+[1] 55.01604</code></pre>
 </div>
 </div>
 <p>We are left with a list which we can merge into a data frame, iterate over, and calculate the means and SD (or CIs) of.</p>
@@ -922,10 +923,10 @@ font-style: inherit;">0.755</span>),</span>
 <pre><code># A tibble: 4 × 5
   parameter estimate std_error lower_ci upper_ci
   &lt;chr&gt;        &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;
-1 cover        0.825    0.288     0.277    1.01 
-2 cover_hat    0.824    0.0410    0.743    0.852
-3 rich        55.0     16.4      28       65    
-4 rich_hat    55.0      2.46     50.4     56.6  </code></pre>
+1 cover        0.815    0.283     0.255    1.02 
+2 cover_hat    0.822    0.0386    0.744    0.849
+3 rich        54.4     15.4      27       64    
+4 rich_hat    54.9      2.26     50.3     56.3  </code></pre>
 </div>
 </div>
 <p>What is interesting about this is twofold. One, you can see the impact of the additional variation on the SE and CIs. But even moreso, note the change in the mean estimate of the predicted richness. It’s non-trivial! And that’s for this well fit relationship. So, important to do going forward!</p>
@@ -961,6 +962,7 @@ font-style: inherit;">0.755</span>),</span>
       <a class="header-btn" href="../categories/">Categories</a>
       <a class="header-btn" href="https://bsky.app/profile/jebyrnes.bsky.social">Bluesky</a>
       <a class="header-btn" href="https://celp-lab.org">Lab Site</a>
+      <div class="header-btn" id="quarto-search" title="Search"></div>
     </div>
   </section>
 </header>
@@ -1060,7 +1062,7 @@ font-style: inherit;">0.755</span>),</span>
 </div>
 </section>
 <section id="testing-model-fit-with-chi2" class="level2">
-<h2 class="anchored" data-anchor-id="testing-model-fit-with-chi2">Testing Model Fit with $chi^2$</h2>
+<h2 class="anchored" data-anchor-id="testing-model-fit-with-chi2">Testing Model Fit with <img src="https://latex.codecogs.com/png.latex?chi%5E2"></h2>
 <p>OK, first things first. Let’s load the data and get some packages setup.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><span class="fu" style="color: #4758AB;
@@ -1390,7 +1392,7 @@ font-style: inherit;">$</span>message</span></code></pre></div></div>
 </div>
 </div>
 <p>We’re good. I leave it to you to look at the <code>sdreport</code> - but, I ran this and compared it to a piecewiseSEM fit, and we’re good. The point here, though, is to compare to a fully saturated model to test the hypothesis that our model fit is not different from said saturated model’s fit.</p>
-<p>We want a $^2$ likelihood ratio test! We want to ask if the observed Likelihood-Ratio, or a more extreme LR, is different from and LR produced if our null hypothesis - that the models are the same - is true.</p>
+<p>We want a <img src="https://latex.codecogs.com/png.latex?%5Cchi%5E2"> likelihood ratio test! We want to ask if the observed Likelihood-Ratio, or a more extreme LR, is different from and LR produced if our null hypothesis - that the models are the same - is true.</p>
 <p>With covariance-based SEM, one would merely compare the model-produced covariance matrix to the observed covariance matrix noting the degrees of freedom (from the number of parameters versus number of entries on the VCOV). We can’t do that here as we’re already beyond the world of the gaussian (I mean, we could, but the results wouldn’t be right). Instead, we need to fit a <em>saturated model</em> and use that. What would that be? Looking at the model we are fitting, we can modify it slightly. Red indicates a path we need to add.</p>
 <div class="cell" data-layout-align="default">
 <div class="cell-output-display">
@@ -2391,6 +2393,7 @@ font-style: inherit;">-</span> aic)</span></code></pre></div></div>
       <a class="header-btn" href="../categories/">Categories</a>
       <a class="header-btn" href="https://bsky.app/profile/jebyrnes.bsky.social">Bluesky</a>
       <a class="header-btn" href="https://celp-lab.org">Lab Site</a>
+      <div class="header-btn" id="quarto-search" title="Search"></div>
     </div>
   </section>
 </header>
@@ -2960,7 +2963,7 @@ font-style: inherit;">data =</span> keeley))</span></code></pre></div></div>
 </section>
 <section id="direct-indirect-and-total-effects" class="level2">
 <h2 class="anchored" data-anchor-id="direct-indirect-and-total-effects">Direct, Indirect, and Total Effects</h2>
-<p>We now run into one of the more interesting questions of nonlinear SEM - what does it mean to calculate a direct or indirect effect. In linear SEMs, we can just multiple coefficients, or calculate standardized coefficients and multiply them - or just look at ’em. But it’s wonkier when we have a nonlinear effect. We need to See <a href="https://doi.org/10.1111/brv.70011">Coreria et al.&nbsp;2025</a> for a great guide. I’m here drawing on (Pearl 2014)[<a href="https://pubmed.ncbi.nlm.nih.gov/24885338/" class="uri">https://pubmed.ncbi.nlm.nih.gov/24885338/</a>] for calculations. The core of evaluation of, say, a 1 unit change is the following. Let’s decompose the effect of fire severity on richness going from fire severity = 0 to fire severity = 1 (a 1 unit change). The following will just look like coefficients if you have all linear relationships, but for nonlinear relationships, it will produce much more meaningful results.</p>
+<p>We now run into one of the more interesting questions of nonlinear SEM - what does it mean to calculate a direct or indirect effect. In linear SEMs, we can just multiple coefficients, or calculate standardized coefficients and multiply them - or just look at ’em. But it’s wonkier when we have a nonlinear effect. We need to See <a href="https://doi.org/10.1111/brv.70011">Coreria et al.&nbsp;2025</a> for a great guide. I’m here drawing on (Pearl 2014)[https://pubmed.ncbi.nlm.nih.gov/24885338/] for calculations. The core of evaluation of, say, a 1 unit change is the following. Let’s decompose the effect of fire severity on richness going from fire severity = 0 to fire severity = 1 (a 1 unit change). The following will just look like coefficients if you have all linear relationships, but for nonlinear relationships, it will produce much more meaningful results.</p>
 <ol type="1">
 <li><p><strong>Total Effect</strong>: Set fire severity = 0. Calculate cover. Then calculate richness based on fire severity and predicted cover. Repeat for fire severity = 1. Subtract one from the other. This is your total effect.</p></li>
 <li><p><strong>Direct effect</strong>: Set fire severity = 0. Calculate cover. Then calculate richness based on fire severity and predicted cover. Repeat for fire severity = 1, but, hold cover to the same value it was when fire severity = 0. Subtract one from the other. This is your direct effect.</p></li>
@@ -3541,6 +3544,7 @@ font-style: inherit;">exp</span>(estimate))</span></code></pre></div></div>
       <a class="header-btn" href="../categories/">Categories</a>
       <a class="header-btn" href="https://bsky.app/profile/jebyrnes.bsky.social">Bluesky</a>
       <a class="header-btn" href="https://celp-lab.org">Lab Site</a>
+      <div class="header-btn" id="quarto-search" title="Search"></div>
     </div>
   </section>
 </header>
@@ -3811,6 +3815,7 @@ font-style: inherit;">3</span>)</span></code></pre></div></div>
       <a class="header-btn" href="../categories/">Categories</a>
       <a class="header-btn" href="https://bsky.app/profile/jebyrnes.bsky.social">Bluesky</a>
       <a class="header-btn" href="https://celp-lab.org">Lab Site</a>
+      <div class="header-btn" id="quarto-search" title="Search"></div>
     </div>
   </section>
 </header>
@@ -5227,6 +5232,7 @@ font-style: inherit;">"parameter"</span>) </span>
       <a class="header-btn" href="../categories/">Categories</a>
       <a class="header-btn" href="https://bsky.app/profile/jebyrnes.bsky.social">Bluesky</a>
       <a class="header-btn" href="https://celp-lab.org">Lab Site</a>
+      <div class="header-btn" id="quarto-search" title="Search"></div>
     </div>
   </section>
 </header>
@@ -5271,7 +5277,7 @@ font-style: inherit;"># get rid of NAs</span></span></code></pre></div></div>
 <section id="categorical-predictors" class="level2">
 <h2 class="anchored" data-anchor-id="categorical-predictors">Categorical Predictors</h2>
 <p>So, let’s consider a model where <code>body_mass ~ species</code>. Simple enough! The answer to what we’re gonna do lies in one version of the model.</p>
-<p>$$ = <em>{j}$$ $$y</em>{ij} (, )$$ Where i is individual i in species j and $_{j}$ is the mean mass of species j. It’s an index! We have three species, so j is 1, 2, or 3! Which we can generate by using factors.</p>
+<p><img src="https://latex.codecogs.com/png.latex?%5Chat%7By_%7Bij%7D%7D%20=%20%5Cmu_%7Bj%7D"> <img src="https://latex.codecogs.com/png.latex?y_%7Bij%7D%20%5Csim%20%5Cmathcal%7BN%7D(%5Chat%7By_%7Bij%7D%7D,%20%5Csigma)"> Where i is individual i in species j and <img src="https://latex.codecogs.com/png.latex?%5Cmu_%7Bj%7D"> is the mean mass of species j. It’s an index! We have three species, so j is 1, 2, or 3! Which we can generate by using factors.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1">penguins_clean <span class="ot" style="color: #003B4F;
 background-color: null;
@@ -5608,7 +5614,7 @@ font-style: inherit;">14</span>)</span></code></pre></div></div>
 <section id="random-effects" class="level2">
 <h2 class="anchored" data-anchor-id="random-effects">Random Effects</h2>
 <p>While I don’t love 3 as a number of groups for random effects, it’s enough! We can try it! So, first, what’s the model, as, our model should translate directly into our objective function. Let’s do something simple for <code>body_mass</code></p>
-<p>$$ = <em>{j}$$ $$</em>{j} (, <em>{species})$$ $$y</em>{ij} (, )$$ Here where $$ is the some penguin-level grand mean, and each species mean is drawn from a normal distribution around it. This means that our objective function will have to have a few new parameters - the grand mean and a log sigma for species - and a part where we specify that mean mass is drawn from a normal distribution.</p>
+<p><img src="https://latex.codecogs.com/png.latex?%5Chat%7By_%7Bij%7D%7D%20=%20%5Cmu_%7Bj%7D"> <img src="https://latex.codecogs.com/png.latex?%5Cmu_%7Bj%7D%20%5Csim%20%5Cmathcal%7BN%7D(%5Cmu,%20%5Csigma_%7Bspecies%7D)"> <img src="https://latex.codecogs.com/png.latex?y_%7Bij%7D%20%5Csim%20%5Cmathcal%7BN%7D(%5Chat%7By_%7Bij%7D%7D,%20%5Csigma)"> Here where <img src="https://latex.codecogs.com/png.latex?%5Cmu"> is the some penguin-level grand mean, and each species mean is drawn from a normal distribution around it. This means that our objective function will have to have a few new parameters - the grand mean and a log sigma for species - and a part where we specify that mean mass is drawn from a normal distribution.</p>
 <p>Yes, you could code this as deviation from the grand mean to make your random effects comparable to, say, <a href="https://cran.r-project.org/web/packages/lme4/index.html">lme4</a> output of <code>ranef()</code>, but, if all we’re interested in is looking at the species-level effects, not just the “fixed” effects (I know, that’s a loaded term with a lot of complexity, especially for Ecologists). So, you could code it as deviation, or even have <code>mass_hat</code> be a sum of the fixed effect grand mean and the random effect deviation. Lots of flexibility! Or rope to hang yourself with? You decide! And, remember, some choices can greatly improve model convergence and speed over others. But for the moment…</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1">mass_re_mod <span class="ot" style="color: #003B4F;
@@ -6263,6 +6269,7 @@ font-style: inherit;">14</span>)</span></code></pre></div></div>
       <a class="header-btn" href="../categories/">Categories</a>
       <a class="header-btn" href="https://bsky.app/profile/jebyrnes.bsky.social">Bluesky</a>
       <a class="header-btn" href="https://celp-lab.org">Lab Site</a>
+      <div class="header-btn" id="quarto-search" title="Search"></div>
     </div>
   </section>
 </header>
@@ -6314,7 +6321,7 @@ background-color: null;
 font-style: inherit;">data =</span> penguins_clean)</span></code></pre></div></div>
 </div>
 <p>This is always lovely, as we don’t really have to think about what is going on under the hood. Not so with RTMB. We actually define our model mathematically and estimate parameters. So, to remind you, a linear regression model looks like this:</p>
-<p>$$ = _0 + _1 x_i$$ $$y_i (, )$$</p>
+<p><img src="https://latex.codecogs.com/png.latex?%5Chat%7By_i%7D%20=%20%5Cbeta_0%20+%20%5Cbeta_1%20x_i"> <img src="https://latex.codecogs.com/png.latex?y_i%20%5Csim%20%5Cmathcal%7BN%7D(%5Chat%7By_i%7D,%20%5Csigma)"></p>
 <p>To start, we have to actually create a list of parameters as well as some start values. Let’s not use betas and sigmas from above, but give them more meaningful names.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1">linreg_params <span class="ot" style="color: #003B4F;
@@ -6557,12 +6564,12 @@ font-style: inherit;">checkConsistency</span>(linreg_obj)</span></code></pre></d
    27.150733601     0.004003285     1.484095254 
 
 Test correct simulation (p.value):
-[1] 0.7277494
+[1] 0.9623931
 Simulation appears to be correct
 
 Estimated parameter bias:
       intercept body_mass_slope        logsigma 
-  -2.791799e-02    1.158975e-05    1.584572e-03 </code></pre>
+   5.101598e-02   -1.342041e-05   -7.276398e-04 </code></pre>
 </div>
 </div>
 <p>What about model assumptions? To look at that, we want residuals, which we get via <code>oneStepPredict()</code>.</p>
@@ -6938,12 +6945,12 @@ font-style: inherit;">head</span>(sim_frame)</span></code></pre></div></div>
 <pre><code># A tibble: 6 × 5
   body_mass bill_len_fit bill_len_raw lower_pi upper_pi
       &lt;int&gt;        &lt;dbl&gt;        &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;
-1      2700         38.0         46.9     29.0     46.7
-2      2850         38.6         36.5     30.2     46.6
-3      2850         38.6         36.4     30.1     47.4
-4      2900         38.8         34.5     30.7     47.2
-5      2900         38.8         33.1     30.5     47.6
-6      2900         38.8         38.6     30.3     47.7</code></pre>
+1      2700         38.0         46.9     29.3     46.6
+2      2850         38.6         36.5     30.0     47.9
+3      2850         38.6         36.4     30.3     47.7
+4      2900         38.8         34.5     29.0     47.5
+5      2900         38.8         33.1     30.3     47.4
+6      2900         38.8         38.6     30.5     47.1</code></pre>
 </div>
 </div>
 <p>Fantastic. Now the plot</p>
@@ -7626,7 +7633,12 @@ font-style: inherit;">points</span>(body_mass, bill_len)</span>
 <h2 class="anchored" data-anchor-id="well-that-was-wild.-why-did-i-do-this">Well that was wild. Why did I do this?</h2>
 That was A LOT. If you want to fit a simple linear regression, should you use this framework? NO! Come on. We have lives to live, dinner to cook, cats to pet.
 <center>
-<img src="https://imachordata.com/images/pearl.png" class="img-fluid" alt="How you might feel at this point">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://imachordata.com/images/pearl.png" class="img-fluid figure-img"></p>
+<figcaption>How you might feel at this point</figcaption>
+</figure>
+</div>
 </center>
 <p>BUT - what this does do is give you access to the ability to fit complex likelihood-based models, even with latent variables, easily. And quickly! Without leaving R! Working through more familiar models are a nice way to get into the guts of how to use this framework - which is SUPER powerful - before yo have to jump into something a bit more difficult.</p>
 <p>It’s also not escaped my attention that this is a nice halfway house to going Bayesian. You can roll this into Stan with <a href="https://github.com/kaskr/tmbstan">tmbstan</a> - <a href="https://kaskr.r-universe.dev/articles/tmbstan/tmbstan.html">see here for how to do it</a>. Or, the coding here is not too too different from <a href="https://github.com/rmcelreath/rethinking">rethinking</a> which is a gateway into full blown <a href="https://mc-stan.org/">Stan</a>.</p>
@@ -7664,6 +7676,7 @@ Kristensen, Kasper, Anders Nielsen, Christoffer Moesgaard Albertsen, Casper Will
       <a class="header-btn" href="../categories/">Categories</a>
       <a class="header-btn" href="https://bsky.app/profile/jebyrnes.bsky.social">Bluesky</a>
       <a class="header-btn" href="https://celp-lab.org">Lab Site</a>
+      <div class="header-btn" id="quarto-search" title="Search"></div>
     </div>
   </section>
 </header>
@@ -8096,6 +8109,7 @@ font-style: inherit;">"point"</span>))</span></code></pre></div></div>
       <a class="header-btn" href="../categories/">Categories</a>
       <a class="header-btn" href="https://bsky.app/profile/jebyrnes.bsky.social">Bluesky</a>
       <a class="header-btn" href="https://celp-lab.org">Lab Site</a>
+      <div class="header-btn" id="quarto-search" title="Search"></div>
     </div>
   </section>
 </header>
@@ -8216,6 +8230,7 @@ font-style: inherit;">"point"</span>))</span></code></pre></div></div>
       <a class="header-btn" href="../categories/">Categories</a>
       <a class="header-btn" href="https://bsky.app/profile/jebyrnes.bsky.social">Bluesky</a>
       <a class="header-btn" href="https://celp-lab.org">Lab Site</a>
+      <div class="header-btn" id="quarto-search" title="Search"></div>
     </div>
   </section>
 </header>
@@ -8515,6 +8530,7 @@ font-style: inherit;">my_fun_enquo</span>(mpg, cyl, disp)</span></code></pre></d
       <a class="header-btn" href="../categories/">Categories</a>
       <a class="header-btn" href="https://bsky.app/profile/jebyrnes.bsky.social">Bluesky</a>
       <a class="header-btn" href="https://celp-lab.org">Lab Site</a>
+      <div class="header-btn" id="quarto-search" title="Search"></div>
     </div>
   </section>
 </header>
@@ -8540,8 +8556,8 @@ font-style: inherit;">my_fun_enquo</span>(mpg, cyl, disp)</span></code></pre></d
 <p>I am not 100% sure if it’s using my GPU…. if anyone has any comments on that, let me know. The guide below is likely not perfect, might not work for everyone, but, it worked for me? This is distilled from <a href="https://github.com/rstudio/keras/issues/1165">this thread</a>. So, here you go.</p>
 <ol type="1">
 <li><p>Go through the instruction to <a href="https://medium.com/codex/installing-tensorflow-on-m1-macs-958767a7a4b3">install Tensorflow on an M1 Mac from here</a>. Note, I called the environment I created <code>tf_env</code>.</p></li>
-<li><p>Install one of the arm64 nightly builds at <a href="https://mac.r-project.org/" class="uri">https://mac.r-project.org/</a> - I’m using 4.1. Oh hey, hi new pipe operator! Or, er, <code>new_pipe_operator |&gt; hello()</code>.</p></li>
-<li><p>Install a daily build of Rstudio for OSX from <a href="https://dailies.rstudio.com/" class="uri">https://dailies.rstudio.com/</a> so it can handle the new version of R.</p></li>
+<li><p>Install one of the arm64 nightly builds at https://mac.r-project.org/ - I’m using 4.1. Oh hey, hi new pipe operator! Or, er, <code>new_pipe_operator |&gt; hello()</code>.</p></li>
+<li><p>Install a daily build of Rstudio for OSX from https://dailies.rstudio.com/ so it can handle the new version of R.</p></li>
 <li><p>To test, run Rstudio, and type <code>version</code> to make sure your arch is aarch64.</p></li>
 <li><p>OK, in your terminal, run <code>conda activate tf_env</code> - or whatever you named your environment for tensorflow in for #1.</p></li>
 <li><p>To open Rstudio from the environment, run <code>open -na rstudio</code></p></li>
@@ -8555,14 +8571,10 @@ use_python("~/miniforge3/bin/python")
 use_condaenv("tf_env")</code></pre>
 <p>with the later two getting you all good and set.</p>
 <p>And then - boom - it will run! I was never so happy as to see a successful run.</p>
-<div id="fig-539a35d47e664c97a50115a146a7f1bd-1" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-539a35d47e664c97a50115a146a7f1bd-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="https://imachordata.com/posts/files/20210507_r-tensorflow-on-an-m1-mac-without-crashing/images/tensorflow_lives.png" id="fig-539a35d47e664c97a50115a146a7f1bd-1" class="img-fluid figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-539a35d47e664c97a50115a146a7f1bd-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Look at tensorflow go!
-</figcaption>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://imachordata.com/posts/files/20210507_r-tensorflow-on-an-m1-mac-without-crashing/images/tensorflow_lives.png" class="img-fluid figure-img"></p>
+<figcaption>Look at tensorflow go!</figcaption>
 </figure>
 </div>
 <p>Now, are there likely some problems here? Maybe! I’d love to know, and I will edit the post as any that are relevant updates come in!</p>
@@ -8591,6 +8603,7 @@ Look at tensorflow go!
       <a class="header-btn" href="../categories/">Categories</a>
       <a class="header-btn" href="https://bsky.app/profile/jebyrnes.bsky.social">Bluesky</a>
       <a class="header-btn" href="https://celp-lab.org">Lab Site</a>
+      <div class="header-btn" id="quarto-search" title="Search"></div>
     </div>
   </section>
 </header>
@@ -8660,6 +8673,7 @@ Big bowl<br>
       <a class="header-btn" href="../categories/">Categories</a>
       <a class="header-btn" href="https://bsky.app/profile/jebyrnes.bsky.social">Bluesky</a>
       <a class="header-btn" href="https://celp-lab.org">Lab Site</a>
+      <div class="header-btn" id="quarto-search" title="Search"></div>
     </div>
   </section>
 </header>
@@ -9508,6 +9522,7 @@ font-style: inherit;">"Distribution of Flipper length (black) and DHARMa Simulat
       <a class="header-btn" href="../categories/">Categories</a>
       <a class="header-btn" href="https://bsky.app/profile/jebyrnes.bsky.social">Bluesky</a>
       <a class="header-btn" href="https://celp-lab.org">Lab Site</a>
+      <div class="header-btn" id="quarto-search" title="Search"></div>
     </div>
   </section>
 </header>
@@ -10214,6 +10229,7 @@ font-style: inherit;">300</span>))</span></code></pre></div></div>
       <a class="header-btn" href="../categories/">Categories</a>
       <a class="header-btn" href="https://bsky.app/profile/jebyrnes.bsky.social">Bluesky</a>
       <a class="header-btn" href="https://celp-lab.org">Lab Site</a>
+      <div class="header-btn" id="quarto-search" title="Search"></div>
     </div>
   </section>
 </header>
@@ -10277,6 +10293,7 @@ font-style: inherit;">300</span>))</span></code></pre></div></div>
       <a class="header-btn" href="../categories/">Categories</a>
       <a class="header-btn" href="https://bsky.app/profile/jebyrnes.bsky.social">Bluesky</a>
       <a class="header-btn" href="https://celp-lab.org">Lab Site</a>
+      <div class="header-btn" id="quarto-search" title="Search"></div>
     </div>
   </section>
 </header>
@@ -10657,6 +10674,7 @@ font-style: inherit;">300</span>))</span></code></pre></div></div>
       <a class="header-btn" href="../categories/">Categories</a>
       <a class="header-btn" href="https://bsky.app/profile/jebyrnes.bsky.social">Bluesky</a>
       <a class="header-btn" href="https://celp-lab.org">Lab Site</a>
+      <div class="header-btn" id="quarto-search" title="Search"></div>
     </div>
   </section>
 </header>
@@ -10699,6 +10717,7 @@ font-style: inherit;">300</span>))</span></code></pre></div></div>
       <a class="header-btn" href="../categories/">Categories</a>
       <a class="header-btn" href="https://bsky.app/profile/jebyrnes.bsky.social">Bluesky</a>
       <a class="header-btn" href="https://celp-lab.org">Lab Site</a>
+      <div class="header-btn" id="quarto-search" title="Search"></div>
     </div>
   </section>
 </header>
@@ -11547,6 +11566,7 @@ font-style: italic;">## [1,] 45.2057 50.16215</span></span></code></pre></div></
       <a class="header-btn" href="../categories/">Categories</a>
       <a class="header-btn" href="https://bsky.app/profile/jebyrnes.bsky.social">Bluesky</a>
       <a class="header-btn" href="https://celp-lab.org">Lab Site</a>
+      <div class="header-btn" id="quarto-search" title="Search"></div>
     </div>
   </section>
 </header>
@@ -11575,14 +11595,10 @@ font-style: italic;">## [1,] 45.2057 50.16215</span></span></code></pre></div></
 <p>As mentioned earlier, we used Rmarkdown and Github to manage our workflow. We met once every one or two weeks on Skype to discuss project goals and delegated tasks, taking notes on Skype calls in a publicly accessible <a href="https://public.etherpad-mozilla.org/">etherpad</a>. These meetings, combined with Github, allowed us to divide and conquer without duplicating each other’s work. The goal was to have everyone only spend 1-3 hours on the project per week (after all, we each have dissertations to write). Everyone contributed to coding in R—whether it was data cleaning, analysis, or visualizations—and writing the initial manuscript. We also used <a href="https://slack.com/">Slack</a> to regularly chat about the project in between Skype meetings. Slack eliminates the need for endless email chains and also integrates with Github, allowing participants to be notified when a repository change has occurred. In the future, we might take notes on a markdown file that can be easily version controlled, and may make use of Github’s wiki and project planning features.</p>
 <p><strong>Open datasets - oil spills and fisheries catch</strong></p>
 <p>We extracted oil spill data from the Emergency Response Division of the National Oceanic and Atmospheric Administration (NOAA; <a href="https://incidentnews.noaa.gov/raw/index" class="uri">https://incidentnews.noaa.gov/raw/index</a>) which recorded all major spills that occurred between 1967-2016 in marine environments on the west coasts of U.S.A. and Canada (Figure 1). However, we were unable to find oil spill data from British Columbia (BC). After extensive web searches, emails and even a <a href="https://www.ontario.ca/page/how-make-freedom-information-request">freedom of information request</a>, we were told there is no existing electronic record of BC coastal oil spills.</p>
-<div id="fig-539a35d47e664c97a50115a146a7f1bd-1" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-539a35d47e664c97a50115a146a7f1bd-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="http://www.imachordata.com/wp-content/uploads/2017/03/oil_map_spillsize-300x191.png" id="fig-539a35d47e664c97a50115a146a7f1bd-1" class="img-fluid figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-539a35d47e664c97a50115a146a7f1bd-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-oil_map_spillsize
-</figcaption>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="http://www.imachordata.com/wp-content/uploads/2017/03/oil_map_spillsize-300x191.png" class="img-fluid figure-img"></p>
+<figcaption>oil_map_spillsize</figcaption>
 </figure>
 </div>
 <p><strong>Figure 1</strong> Oil spill location and size across west coast of North America from 1967-2016 included in NOAA’s incident news dataset.</p>
@@ -11614,6 +11630,7 @@ oil_map_spillsize
       <a class="header-btn" href="../categories/">Categories</a>
       <a class="header-btn" href="https://bsky.app/profile/jebyrnes.bsky.social">Bluesky</a>
       <a class="header-btn" href="https://celp-lab.org">Lab Site</a>
+      <div class="header-btn" id="quarto-search" title="Search"></div>
     </div>
   </section>
 </header>

@@ -77,20 +77,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-065a5179aebd64318d7ea99d77b64a9e.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-9c01d5dd1e2efcfab7dd028f3fb3a506.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-a81b9b98be1dea8da8e71455699315c6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
-  "location": "sidebar",
+  "location": "navbar",
   "copy-button": false,
   "collapse-after": 3,
-  "panel-placement": "start",
-  "type": "textbox",
+  "panel-placement": "end",
+  "type": "overlay",
   "limit": 50,
   "keyboard-shortcut": [
     "f",
     "/",
     "s"
   ],
-  "show-item-context": false,
   "language": {
     "search-no-results-text": "No results",
     "search-matching-documents-text": "matching documents",
@@ -174,6 +173,7 @@ window.Quarto = {
       <a class="header-btn" href="../categories/">Categories</a>
       <a class="header-btn" href="https://bsky.app/profile/jebyrnes.bsky.social">Bluesky</a>
       <a class="header-btn" href="https://celp-lab.org">Lab Site</a>
+      <div class="header-btn" id="quarto-search" title="Search"></div>
     </div>
   </section>
 </header>
@@ -528,16 +528,16 @@ log_theta                0.0000     4e-02</code></pre>
 <span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>sim_draws[[<span class="dv">1</span>]]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>$cover
-[1] 0.8192588
+[1] 0.9409882
 
 $rich
-[1] 65
+[1] 61
 
 $cover_hat
-[1] 0.8140125
+[1] 0.8389168
 
 $rich_hat
-[1] 55.88277</code></pre>
+[1] 55.01604</code></pre>
 </div>
 </div>
 <p>We are left with a list which we can merge into a data frame, iterate over, and calculate the means and SD (or CIs) of.</p>
@@ -556,10 +556,10 @@ $rich_hat
 <pre><code># A tibble: 4 × 5
   parameter estimate std_error lower_ci upper_ci
   &lt;chr&gt;        &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;
-1 cover        0.825    0.288     0.277    1.01 
-2 cover_hat    0.824    0.0410    0.743    0.852
-3 rich        55.0     16.4      28       65    
-4 rich_hat    55.0      2.46     50.4     56.6  </code></pre>
+1 cover        0.815    0.283     0.255    1.02 
+2 cover_hat    0.822    0.0386    0.744    0.849
+3 rich        54.4     15.4      27       64    
+4 rich_hat    54.9      2.26     50.3     56.3  </code></pre>
 </div>
 </div>
 <p>What is interesting about this is twofold. One, you can see the impact of the additional variation on the SE and CIs. But even moreso, note the change in the mean estimate of the predicted richness. It’s non-trivial! And that’s for this well fit relationship. So, important to do going forward!</p>

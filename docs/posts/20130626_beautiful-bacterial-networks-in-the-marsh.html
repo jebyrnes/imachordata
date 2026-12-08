@@ -41,20 +41,19 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-065a5179aebd64318d7ea99d77b64a9e.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-9c01d5dd1e2efcfab7dd028f3fb3a506.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-a81b9b98be1dea8da8e71455699315c6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
-  "location": "sidebar",
+  "location": "navbar",
   "copy-button": false,
   "collapse-after": 3,
-  "panel-placement": "start",
-  "type": "textbox",
+  "panel-placement": "end",
+  "type": "overlay",
   "limit": 50,
   "keyboard-shortcut": [
     "f",
     "/",
     "s"
   ],
-  "show-item-context": false,
   "language": {
     "search-no-results-text": "No results",
     "search-matching-documents-text": "matching documents",
@@ -97,6 +96,7 @@ ul.task-list li input[type="checkbox"] {
       <a class="header-btn" href="../categories/">Categories</a>
       <a class="header-btn" href="https://bsky.app/profile/jebyrnes.bsky.social">Bluesky</a>
       <a class="header-btn" href="https://celp-lab.org">Lab Site</a>
+      <div class="header-btn" id="quarto-search" title="Search"></div>
     </div>
   </section>
 </header>
@@ -146,37 +146,25 @@ ul.task-list li input[type="checkbox"] {
 <p>Quite well, thanks for asking! Heck, have a <a href="https://github.com/jebyrnes/otu-frontiers">git repository</a>, why dontcha!</p>
 <p>Jen is furiously writing the manuscript, but, the <a href="http://www.imachordata.com/more-on-bacteria-and-groups/">technique</a> indeed seems to indicate that 12% sequence similarity was the optimal number.</p>
 <p>Once we got that down, and started plotting the network with individual Operational Taxonomic Units (OTU) each connected to one or more of the 8 plots they were found in, we started seeing some neat things. More more than that, they were just pretty pictures! I mean, come on, these plots are always cool.</p>
-<div id="fig-539a35d47e664c97a50115a146a7f1bd-1" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-539a35d47e664c97a50115a146a7f1bd-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="http://www.imachordata.com/wp-content/uploads/2013/06/Screen-Shot-2013-06-26-at-4.18.40-PM.jpg" id="fig-539a35d47e664c97a50115a146a7f1bd-1" class="img-fluid figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-539a35d47e664c97a50115a146a7f1bd-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Screen Shot 2013-06-26 at 4.18.40 PM
-</figcaption>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="http://www.imachordata.com/wp-content/uploads/2013/06/Screen-Shot-2013-06-26-at-4.18.40-PM.jpg" class="img-fluid figure-img"></p>
+<figcaption>Screen Shot 2013-06-26 at 4.18.40 PM</figcaption>
 </figure>
 </div>
 <p>First, you can see that there is indeed some separation of species by plot and treatment (# is plot, letter is treatment). We got really excited about this, and so dug deeper to produce…</p>
-<div id="fig-539a35d47e664c97a50115a146a7f1bd-2" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-539a35d47e664c97a50115a146a7f1bd-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="http://www.imachordata.com/wp-content/uploads/2013/06/Screen-Shot-2013-06-26-at-4.19.49-PM.jpg" id="fig-539a35d47e664c97a50115a146a7f1bd-2" class="img-fluid figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-539a35d47e664c97a50115a146a7f1bd-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Screen Shot 2013-06-26 at 4.19.49 PM
-</figcaption>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="http://www.imachordata.com/wp-content/uploads/2013/06/Screen-Shot-2013-06-26-at-4.19.49-PM.jpg" class="img-fluid figure-img"></p>
+<figcaption>Screen Shot 2013-06-26 at 4.19.49 PM</figcaption>
 </figure>
 </div>
 <p>Yes. Not you can see that most OTUs are specialists. True generalists are exceedingly rare.</p>
 <p>We had one other piece of information up our sleeve, though. Abundance. We have abundances of OTUs. Playing around with edge widths (abundance in plot) didn’t produce anything striking. But then we looked at total abundance of an OTU across the whole marsh, and resized OTU nodes accordingly. I think this is exceedingly beautiful. And shows some striking patterns with respect to treatment and who is most abundant.</p>
-<div id="fig-539a35d47e664c97a50115a146a7f1bd-3" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-539a35d47e664c97a50115a146a7f1bd-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="http://www.imachordata.com/wp-content/uploads/2013/06/Screen-Shot-2013-06-26-at-4.19.10-PM-1024x725.jpg" id="fig-539a35d47e664c97a50115a146a7f1bd-3" class="img-fluid figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-539a35d47e664c97a50115a146a7f1bd-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Screen Shot 2013-06-26 at 4.19.10 PM
-</figcaption>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="http://www.imachordata.com/wp-content/uploads/2013/06/Screen-Shot-2013-06-26-at-4.19.10-PM-1024x725.jpg" class="img-fluid figure-img"></p>
+<figcaption>Screen Shot 2013-06-26 at 4.19.10 PM</figcaption>
 </figure>
 </div>
 <p>Jen knows this experiment backwards and forwards, so is writing a much more nuanced discussion of what this means, and analyzing the data in more detail. But it’s pretty awesome. And pretty beautiful.</p>
