@@ -123,24 +123,18 @@ article img, main img { max-width: 100%; height: auto; }
 .post-pager a:hover { background: #dcedc8; }
 
 
-.navbar #quarto-search .aa-DetachedSearchButton svg {
-  color: #fff !important;
-  stroke: #fff !important;
+/* Force Quarto search icon to white */
+#quarto-search button,
+#quarto-search button * {
+  color: #ffffff !important;
 }
 
-.navbar #quarto-search .aa-DetachedSearchButton .aa-DetachedSearchButtonIcon {
-  color: #fff !important;
+#quarto-search button svg,
+#quarto-search button svg path {
+  fill: none !important;
+  stroke: #ffffff !important;
 }
 
-.navbar #quarto-search.type-overlay
-.aa-DetachedSearchButton
-.aa-DetachedSearchButtonIcon {
-  color: #fff !important;
-}
-
-.navbar #quarto-search.type-overlay
-.aa-DetachedSearchButton
-.aa-DetachedSearchButtonIcon svg {
-  color: #fff !important;
-  stroke: #fff !important;
+#quarto-search button svg path {
+  stroke-width: 2px !important;
 }
