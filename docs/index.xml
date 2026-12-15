@@ -10,7 +10,1862 @@
 <atom:link href="https://imachordata.com/index.xml" rel="self" type="application/rss+xml"/>
 <description>Marine Data Science for All, Regardless of Backbone!</description>
 <generator>quarto-1.8.25</generator>
-<lastBuildDate>Wed, 02 Dec 2026 05:00:00 GMT</lastBuildDate>
+<lastBuildDate>Tue, 15 Dec 2026 05:00:00 GMT</lastBuildDate>
+<item>
+  <title>Correlated Errors, SEM, Instrumental Variables, and RTMB</title>
+  <dc:creator>Jarrett Byrnes</dc:creator>
+  <link>https://imachordata.com/posts/20261215_sem_correlated_error_rtmb.html</link>
+  <description><![CDATA[ 
+<header class="global-header" style="background-image:url(/images/bg.jpg)">
+  <section class="header-text">
+    <div class="site-title"><a href="../">I'm a Chordata! Urochordata!</a></div>
+    <div class="tag-line">Marine Data Science for All, Regardless of Backbone!</div>
+    <div class="navbar-container">
+      <a class="header-btn" href="../about/">About</a>
+      <a class="header-btn" href="../categories/">Categories</a>
+      <a class="header-btn" href="https://bsky.app/profile/jebyrnes.bsky.social">Bluesky</a>
+      <a class="header-btn" href="https://celp-lab.org">Lab Site</a>
+      <div class="header-btn" id="quarto-search" title="Search"></div>
+    </div>
+  </section>
+</header>
+<script>
+/* Quarto injects this file inside <main>; move the banner to the top of <body> so it can be full width. */
+(function () {
+  var h = document.querySelector('header.global-header');
+  if (h && h.parentNode !== document.body) document.body.insertBefore(h, document.body.firstChild);
+})();
+</script>
+
+
+
+
+<p>While a DAG will tell you the “causal” links between different variables in a system, in SEM we also often include correlated error between pairs of variables - even if one variable predicts the other! Why? Well, our DAG of a system might include unmeasured variables for which there are no indicators, we might have some uncertainty as to whether or not there are feedbacks in a system, there might be a physical contraint between two variables, and more. Yes, yes, <a href="https://cmss.univnt.ro/wp-content/uploads/vol/split/vol_III_issue_1/CMSS_vol_III_issue_1_art.001.pdf">this can be abused</a>, but it is also terribly useful - and common!</p>
+<p>One of my favorite uses of correlated errors in SEM is as a way to perform an instrumental variables regression - or include instruments in a far messier model. <a href="https://besjournals.onlinelibrary.wiley.com/doi/10.1111/2041-210X.13600">Jim Grace covers this very well</a> (and if you don’t know what I’m talking about with respect to IV, read <a href="https://academic.oup.com/book/41052/chapter/349378513">Bruce Kendall’s statistical symphony</a> - it’s lovely). In essence, in an SEM, if we have a good instrumental variables setup, you can then allow the error for the causal variable of interest and the outcome variable to covary. Let’s see this in the context of the example Jim uses, <a href="https://esajournals.onlinelibrary.wiley.com/doi/abs/10.1890/12-0156.1">Matt Whalen’s awesome amphipod experiment</a> where a treatment changed the abundance of amphipods which then altered the abundance of epiphytes on seagrass.</p>
+<p>Here’s the problem. If we really think about the DAG of the system…</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<svg width="672" height="480" viewbox="0.00 0.00 162.84 210.83" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" style="; max-width: none; max-height: none">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 206.83)">
+<title>G</title>
+<polygon fill="white" stroke="transparent" points="-4,4 -4,-206.83 158.84,-206.83 158.84,4 -4,4"></polygon>
+<!-- o -->
+<g id="node1" class="node">
+<title>o</title>
+<ellipse fill="none" stroke="black" cx="33.88" cy="-101.42" rx="33.76" ry="29.33"></ellipse>
+<text text-anchor="middle" x="33.88" y="-105.62" font-family="Helvetica,sans-Serif" font-size="14.00">other</text>
+<text text-anchor="middle" x="33.88" y="-88.82" font-family="Helvetica,sans-Serif" font-size="14.00">stuff</text>
+</g>
+<!-- grazers -->
+<g id="node3" class="node">
+<title>grazers</title>
+<polygon fill="none" stroke="black" points="148.06,-119.42 85.69,-119.42 85.69,-83.42 148.06,-83.42 148.06,-119.42"></polygon>
+<text text-anchor="middle" x="116.88" y="-97.22" font-family="Helvetica,sans-Serif" font-size="14.00">grazers</text>
+</g>
+<!-- o&#45;&gt;grazers -->
+<g id="edge3" class="edge">
+<title>o-&gt;grazers</title>
+<path fill="none" stroke="black" d="M67.92,-101.42C70.39,-101.42 72.87,-101.42 75.34,-101.42"></path>
+<polygon fill="black" stroke="black" points="75.51,-104.92 85.51,-101.42 75.51,-97.92 75.51,-104.92"></polygon>
+</g>
+<!-- epiphytes -->
+<g id="node4" class="node">
+<title>epiphytes</title>
+<polygon fill="none" stroke="black" points="154.81,-36 78.95,-36 78.95,0 154.81,0 154.81,-36"></polygon>
+<text text-anchor="middle" x="116.88" y="-13.8" font-family="Helvetica,sans-Serif" font-size="14.00">epiphytes</text>
+</g>
+<!-- o&#45;&gt;epiphytes -->
+<g id="edge4" class="edge">
+<title>o-&gt;epiphytes</title>
+<path fill="none" stroke="black" d="M56.12,-78.6C67.23,-67.7 80.7,-54.49 92.14,-43.27"></path>
+<polygon fill="black" stroke="black" points="94.62,-45.73 99.31,-36.23 89.72,-40.74 94.62,-45.73"></polygon>
+</g>
+<!-- treatment -->
+<g id="node2" class="node">
+<title>treatment</title>
+<polygon fill="none" stroke="black" points="154.52,-202.83 79.24,-202.83 79.24,-166.83 154.52,-166.83 154.52,-202.83"></polygon>
+<text text-anchor="middle" x="116.88" y="-180.63" font-family="Helvetica,sans-Serif" font-size="14.00">treatment</text>
+</g>
+<!-- treatment&#45;&gt;grazers -->
+<g id="edge1" class="edge">
+<title>treatment-&gt;grazers</title>
+<path fill="none" stroke="black" d="M116.88,-166.57C116.88,-155.88 116.88,-141.92 116.88,-129.76"></path>
+<polygon fill="black" stroke="black" points="120.38,-129.66 116.88,-119.66 113.38,-129.66 120.38,-129.66"></polygon>
+</g>
+<!-- grazers&#45;&gt;epiphytes -->
+<g id="edge2" class="edge">
+<title>grazers-&gt;epiphytes</title>
+<path fill="none" stroke="black" d="M116.88,-83.15C116.88,-72.46 116.88,-58.51 116.88,-46.34"></path>
+<polygon fill="black" stroke="black" points="120.38,-46.24 116.88,-36.24 113.38,-46.24 120.38,-46.24"></polygon>
+</g>
+</g>
+</svg>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<p>But we haven’t measured the other stuff! I mean, Matt measured some, but not all! An IV analysis will let us resolve the causal effect of grazers. One could use <a href="https://cran.r-project.org/web/packages/ivreg/vignettes/ivreg.html">ivreg</a> which uses two-staged-least-squares or other method. But, as Jim points out, with SEM, there is a neat alternative model structure - letting the error for grazers and epiphytes correlate.</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<svg width="672" height="480" viewbox="0.00 0.00 179.40 188.00" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" style="; max-width: none; max-height: none">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 184)">
+<title>G</title>
+<polygon fill="white" stroke="transparent" points="-4,4 -4,-184 175.4,-184 175.4,4 -4,4"></polygon>
+<!-- s1 -->
+<g id="node1" class="node">
+<title>s1</title>
+<text text-anchor="start" x="44.71" y="-86.8" font-family="Helvetica,sans-Serif" font-size="14.00">σ </text>
+<text text-anchor="start" x="56.38" y="-86.8" font-family="Helvetica,sans-Serif" baseline-shift="sub" font-size="14.00">1</text>
+</g>
+<!-- s2 -->
+<g id="node2" class="node">
+<title>s2</title>
+<text text-anchor="start" x="40.71" y="-14.8" font-family="Helvetica,sans-Serif" font-size="14.00">σ </text>
+<text text-anchor="start" x="52.38" y="-14.8" font-family="Helvetica,sans-Serif" baseline-shift="sub" font-size="14.00">2</text>
+</g>
+<!-- s1&#45;&gt;s2 -->
+<g id="edge5" class="edge">
+<title>s1:w-&gt;s2:w</title>
+<path fill="none" stroke="black" d="M16.63,-87.44C-3.04,-76.31 -5.6,-32.27 12.6,-20.76"></path>
+<polygon fill="black" stroke="black" points="15.88,-90.86 26.44,-90 17.65,-84.08 15.88,-90.86"></polygon>
+<polygon fill="black" stroke="black" points="13.75,-24.07 22.44,-18 11.86,-17.33 13.75,-24.07"></polygon>
+</g>
+<!-- grazers -->
+<g id="node4" class="node">
+<title>grazers</title>
+<polygon fill="none" stroke="black" points="164.62,-108 102.25,-108 102.25,-72 164.62,-72 164.62,-108"></polygon>
+<text text-anchor="middle" x="133.44" y="-85.8" font-family="Helvetica,sans-Serif" font-size="14.00">grazers</text>
+</g>
+<!-- s1&#45;&gt;grazers -->
+<g id="edge3" class="edge">
+<title>s1-&gt;grazers:w</title>
+<path fill="none" stroke="black" d="M81.59,-90C84.94,-90 88.4,-90 91.86,-90"></path>
+<polygon fill="black" stroke="black" points="92.09,-93.5 102.09,-90 92.09,-86.5 92.09,-93.5"></polygon>
+</g>
+<!-- epiphytes -->
+<g id="node5" class="node">
+<title>epiphytes</title>
+<polygon fill="none" stroke="black" points="171.37,-36 95.5,-36 95.5,0 171.37,0 171.37,-36"></polygon>
+<text text-anchor="middle" x="133.44" y="-13.8" font-family="Helvetica,sans-Serif" font-size="14.00">epiphytes</text>
+</g>
+<!-- s2&#45;&gt;epiphytes -->
+<g id="edge4" class="edge">
+<title>s2-&gt;epiphytes:w</title>
+<path fill="none" stroke="black" d="M77.51,-18C80.1,-18 82.74,-18 85.39,-18"></path>
+<polygon fill="black" stroke="black" points="85.47,-21.5 95.47,-18 85.47,-14.5 85.47,-21.5"></polygon>
+</g>
+<!-- treatment -->
+<g id="node3" class="node">
+<title>treatment</title>
+<polygon fill="none" stroke="black" points="171.07,-180 95.8,-180 95.8,-144 171.07,-144 171.07,-180"></polygon>
+<text text-anchor="middle" x="133.44" y="-157.8" font-family="Helvetica,sans-Serif" font-size="14.00">treatment</text>
+</g>
+<!-- treatment&#45;&gt;grazers -->
+<g id="edge1" class="edge">
+<title>treatment-&gt;grazers</title>
+<path fill="none" stroke="black" d="M133.44,-143.7C133.44,-135.98 133.44,-126.71 133.44,-118.11"></path>
+<polygon fill="black" stroke="black" points="136.94,-118.1 133.44,-108.1 129.94,-118.1 136.94,-118.1"></polygon>
+</g>
+<!-- grazers&#45;&gt;epiphytes -->
+<g id="edge2" class="edge">
+<title>grazers-&gt;epiphytes</title>
+<path fill="none" stroke="black" d="M133.44,-71.7C133.44,-63.98 133.44,-54.71 133.44,-46.11"></path>
+<polygon fill="black" stroke="black" points="136.94,-46.1 133.44,-36.1 129.94,-46.1 136.94,-46.1"></polygon>
+</g>
+</g>
+</svg>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<section id="the-state-of-play-in-sem-fitting-packages" class="level2">
+<h2 class="anchored" data-anchor-id="the-state-of-play-in-sem-fitting-packages">The State of Play in SEM Fitting Packages</h2>
+<p>This is pretty trivial to do in <a href="https://book.lavaan.org/">lavaan</a> (linking to the hot new free book by Yves on it! SO COOL!)</p>
+<pre><code>treatment ~ grazers
+grazers ~ epiphytes
+grazers ~~ epiphytes</code></pre>
+<p>It is, believe it or not, not possible in <a href="https://cran.r-project.org/web/packages/piecewiseSEM/index.html">piecewiseSEM</a> as there the correlated error option merely calculates the correlation between fit models (we really should pull in ivreg as a supported model type for this stuff… note to self).</p>
+<p>But it’s fairly straightforward in RTMB!</p>
+<p>(and the <a href="https://cran.r-project.org/web/packages/sem/index.html">sem</a> package and probably a few others)</p>
+</section>
+<section id="correlated-error-in-rtmb" class="level2">
+<h2 class="anchored" data-anchor-id="correlated-error-in-rtmb">Correlated Error in RTMB</h2>
+<p>What’s the special sauce? A model that has the encoded causal relationships, and then a likelihood that will incorporate the correlated error. In Jim’s paper after transforming and rescaling the variables, this can be boiled down to a nice multivariate normal density. So, let’s build an RTMB model!</p>
+<p>First, the data and libraries:</p>
+<div class="cell" data-messages="false">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(RTMB)</span>
+<span id="cb2-2"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(RTMBdist) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#we will need this later</span></span>
+<span id="cb2-3"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(dplyr)</span>
+<span id="cb2-4"></span>
+<span id="cb2-5"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># here is the data from Jim's paper</span></span>
+<span id="cb2-6">whalen <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> readr<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">read_csv</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"https://raw.githubusercontent.com/jebyrnes/bayesian_sem/refs/heads/main/whalen_iv_ex.csv"</span>)</span>
+<span id="cb2-7">  </span>
+<span id="cb2-8"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># vis</span></span>
+<span id="cb2-9">GGally<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">ggpairs</span>(whalen<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">select</span>(trt, grazers, epis))</span></code></pre></div></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="https://imachordata.com/posts/20261215_sem_correlated_error_rtmb_files/figure-html/unnamed-chunk-3-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>OK! Looks like fun! Now, let’s build an RTMB objective function. The tricky thing is that <code>dmvnorm()</code> takes both a mu and a Sigma. Sigma is a covariance matrix, but we probably want to feed in a correlation coefficient - <code>rho</code>. Fortunately, we know that <img src="https://latex.codecogs.com/png.latex?%5Csigma_%7Bab%7D%5E2%20=%20%5Crho_%7Bab%7D%20%5Csigma_a%20%5Csigma_b">. Also, to constrain <img src="https://latex.codecogs.com/png.latex?rho">, what are we going to do? One good solution is using <code>tanh()</code> to transform a number to something between 0 and 1.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1">x <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">seq</span>(<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>,<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">length.out=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">300</span>)</span>
+<span id="cb3-2"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">plot</span>(x, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">tanh</span>(x), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">type=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"l"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">main =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"tanh(x)"</span>)</span></code></pre></div></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="https://imachordata.com/posts/20261215_sem_correlated_error_rtmb_files/figure-html/unnamed-chunk-4-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>So, let’s start by coding our model.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1">whalen_iv_mod <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">function</span>(data, params){</span>
+<span id="cb4-2">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># make it all local</span></span>
+<span id="cb4-3">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">getAll</span>(data, params)</span>
+<span id="cb4-4">  </span>
+<span id="cb4-5">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># what are we observing?</span></span>
+<span id="cb4-6">  grazers <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">OBS</span>(grazers)</span>
+<span id="cb4-7">  epis <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">OBS</span>(epis)</span>
+<span id="cb4-8">  </span>
+<span id="cb4-9">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># grazer and epi fitted model</span></span>
+<span id="cb4-10">  grazers_hat <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> trt_grazer <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> trt <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> grazer_int</span>
+<span id="cb4-11">  epis_hat <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> grazers_epis <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> grazers <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> epis_int</span>
+<span id="cb4-12">  </span>
+<span id="cb4-13">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Now, the variances and covariances</span></span>
+<span id="cb4-14">  sigma_grazers <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">exp</span>(log_sigma_grazers)</span>
+<span id="cb4-15">  sigma_epis <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">exp</span>(log_sigma_epis)</span>
+<span id="cb4-16">  rho   <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">tanh</span>(atanh_rho)</span>
+<span id="cb4-17">  cov_ge <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> rho <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> sigma_grazers<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span>sigma_epis</span>
+<span id="cb4-18">  </span>
+<span id="cb4-19">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># assemble the vcov matrix</span></span>
+<span id="cb4-20">  sigma_mat <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">matrix</span>(</span>
+<span id="cb4-21">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(sigma_grazers<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">^</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>, cov_ge, cov_ge, sigma_epis<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">^</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>),</span>
+<span id="cb4-22">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">ncol =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">byrow=</span><span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span></span>
+<span id="cb4-23">  )</span>
+<span id="cb4-24">  </span>
+<span id="cb4-25">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># likelihood</span></span>
+<span id="cb4-26">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># note how I'm centering at 0 so I can use the </span></span>
+<span id="cb4-27">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># %~% formulation</span></span>
+<span id="cb4-28">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">cbind</span>(grazers<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span>grazers_hat, epis<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span>epis_hat) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">%~%</span></span>
+<span id="cb4-29">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">dmvnorm</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">Sigma =</span> sigma_mat)</span>
+<span id="cb4-30">  </span>
+<span id="cb4-31">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">ADREPORT</span>(rho);</span>
+<span id="cb4-32">}</span>
+<span id="cb4-33"></span>
+<span id="cb4-34"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># params</span></span>
+<span id="cb4-35">whalen_iv_params <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">list</span>(</span>
+<span id="cb4-36">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">trt_grazer =</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>,</span>
+<span id="cb4-37">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">grazer_int =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>,</span>
+<span id="cb4-38">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">grazers_epis =</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>,</span>
+<span id="cb4-39">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">epis_int =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>,</span>
+<span id="cb4-40">  </span>
+<span id="cb4-41">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">log_sigma_grazers =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">log</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sd</span>(whalen<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>grazers)),</span>
+<span id="cb4-42">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">log_sigma_epis =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">log</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sd</span>(whalen<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>epis)),</span>
+<span id="cb4-43">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">atanh_rho =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span></span>
+<span id="cb4-44">)</span>
+<span id="cb4-45"></span>
+<span id="cb4-46"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># fit</span></span>
+<span id="cb4-47">cmb <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">function</span>(f, d) <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">function</span>(p) <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">f</span>(p, d)</span>
+<span id="cb4-48"></span>
+<span id="cb4-49">whalen_iv_fit <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">MakeADFun</span>(</span>
+<span id="cb4-50">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">func =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">cmb</span>(whalen_iv_mod, whalen),</span>
+<span id="cb4-51">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">parameters =</span> whalen_iv_params,</span>
+<span id="cb4-52">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">silent =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span></span>
+<span id="cb4-53">)</span>
+<span id="cb4-54"></span>
+<span id="cb4-55">whalen_iv_obj <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">with</span>(whalen_iv_fit,</span>
+<span id="cb4-56">                      <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">nlminb</span>(par, fn, gr))</span></code></pre></div></div>
+</div>
+<p>Easy-peasy, no? Just another likelihood!</p>
+</section>
+<section id="comparing-to-no-correlated-error" class="level2">
+<h2 class="anchored" data-anchor-id="comparing-to-no-correlated-error">Comparing to No Correlated Error</h2>
+<p>What’s great is that we can also create a version of the model without the correlation for comparison by changing the last bit of the model and the fitting just by stripping off one parameter - rho.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1">whalen_noiv_mod <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">function</span>(data, params){</span>
+<span id="cb5-2">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># make it all local</span></span>
+<span id="cb5-3">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">getAll</span>(data, params)</span>
+<span id="cb5-4">  </span>
+<span id="cb5-5">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># what are we observing?</span></span>
+<span id="cb5-6">  grazers <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">OBS</span>(grazers)</span>
+<span id="cb5-7">  epis <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">OBS</span>(epis)</span>
+<span id="cb5-8">  </span>
+<span id="cb5-9">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># grazer and epi fitted model</span></span>
+<span id="cb5-10">  grazers_hat <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> trt_grazer <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> trt <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> grazer_int</span>
+<span id="cb5-11">  epis_hat <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> grazers_epis <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> grazers <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> epis_int</span>
+<span id="cb5-12">  </span>
+<span id="cb5-13">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Now, the variances and covariances</span></span>
+<span id="cb5-14">  sigma_grazers <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">exp</span>(log_sigma_grazers)</span>
+<span id="cb5-15">  sigma_epis <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">exp</span>(log_sigma_epis)</span>
+<span id="cb5-16"> </span>
+<span id="cb5-17">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># likelihood</span></span>
+<span id="cb5-18">  grazers <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">%~%</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">dnorm</span>(grazers_hat, sigma_grazers) </span>
+<span id="cb5-19">  epis <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">%~%</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">dnorm</span>(epis_hat, sigma_epis) </span>
+<span id="cb5-20">}</span>
+<span id="cb5-21"></span>
+<span id="cb5-22"></span>
+<span id="cb5-23"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># make the ADfun</span></span>
+<span id="cb5-24">whalen_noiv_fit <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">MakeADFun</span>(</span>
+<span id="cb5-25">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">func =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">cmb</span>(whalen_noiv_mod, whalen),</span>
+<span id="cb5-26">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">parameters =</span> </span>
+<span id="cb5-27">    whalen_iv_params[<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">names</span>(whalen_iv_params)<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">!=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"atanh_rho"</span>],</span>
+<span id="cb5-28">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">silent =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span></span>
+<span id="cb5-29">)</span>
+<span id="cb5-30"></span>
+<span id="cb5-31">whalen_noiv_obj <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">with</span>(whalen_noiv_fit,</span>
+<span id="cb5-32">                      <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">nlminb</span>(par, fn, gr))</span></code></pre></div></div>
+</div>
+<p>Now, how do the results compare?</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1">iv_p <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sdreport</span>(whalen_iv_fit) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb6-2">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">summary</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb6-3">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as_tibble</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">rownames =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"parameters"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb6-4">  janitor<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">clean_names</span>() </span>
+<span id="cb6-5"></span>
+<span id="cb6-6">noiv_p <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sdreport</span>(whalen_noiv_fit) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb6-7">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">summary</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb6-8">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as_tibble</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">rownames =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"parameters"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb6-9">  janitor<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">clean_names</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb6-10">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">rename</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">estimate_noiv =</span>  estimate,</span>
+<span id="cb6-11">         <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">std_error_noiv =</span> std_error)</span>
+<span id="cb6-12"></span>
+<span id="cb6-13"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">left_join</span>(iv_p, noiv_p) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb6-14">  knitr<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">kable</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">digits =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb6-15">  kableExtra<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">kable_classic</span>()</span></code></pre></div></div>
+<div class="cell-output-display">
+<table class="lightable-classic caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;" data-quarto-table-cell-role="th">parameters</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">estimate</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">std_error</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">estimate_noiv</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">std_error_noiv</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">trt_grazer</td>
+<td style="text-align: right;">-0.724</td>
+<td style="text-align: right;">0.111</td>
+<td style="text-align: right;">-0.724</td>
+<td style="text-align: right;">0.111</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">grazer_int</td>
+<td style="text-align: right;">-0.145</td>
+<td style="text-align: right;">0.111</td>
+<td style="text-align: right;">-0.145</td>
+<td style="text-align: right;">0.111</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">grazers_epis</td>
+<td style="text-align: right;">-0.996</td>
+<td style="text-align: right;">0.169</td>
+<td style="text-align: right;">-0.703</td>
+<td style="text-align: right;">0.112</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">epis_int</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.120</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.111</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">log_sigma_grazers</td>
+<td style="text-align: right;">-0.376</td>
+<td style="text-align: right;">0.112</td>
+<td style="text-align: right;">-0.376</td>
+<td style="text-align: right;">0.112</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">log_sigma_epis</td>
+<td style="text-align: right;">-0.276</td>
+<td style="text-align: right;">0.140</td>
+<td style="text-align: right;">-0.354</td>
+<td style="text-align: right;">0.112</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">atanh_rho</td>
+<td style="text-align: right;">0.615</td>
+<td style="text-align: right;">0.220</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">rho</td>
+<td style="text-align: right;">0.547</td>
+<td style="text-align: right;">0.154</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>OK! Notice the differences in <code>grazer_epis</code> and <code>log_sigma_epis</code> between the two. Also noticed that the correlation of their errors is quite high! We needed to do this!</p>
+</section>
+<section id="a-copula-to-a-non-normal-world" class="level2">
+<h2 class="anchored" data-anchor-id="a-copula-to-a-non-normal-world">A Copula to a Non-Normal World</h2>
+<p>OK, I hear some of you. What have I bought you that lavaan can’s already do? Heck, lavaan even does random slopes and intercepts now! And some categorical outcomes! I think the strongest answer is correlated errors…. with non-normal likelihoods! How do we get there? The answer is copulas - and we can explore them in a Gaussian setting first.</p>
+<p>If you have not heard about <strong>copulas</strong> before, they are incredibly cool. In essence, ways of uniting multiple distributions together and accounting for relationships between variables. The core idea is that the marginals of the distribution can be anything (and therein is a lot of fiddly details). However, by transforming to quantile/cdf space, we can then model the correlation between very different distributions. I’m sure I’m explaining it horribly, so, I cannot urge you enough to go read <a href="https://datascienceplus.com/modelling-dependence-with-copulas/">this explainer</a> with some figures that will make you say “Oh, yes, that’s actually kinda simple”. Or for more math and more detail, <a href="https://bochang.me/blog/posts/copula/">see here</a>.</p>
+<p><code>RTMBdist</code> has density distribution functions for copulas composed of continuous distributions (e.g.&nbsp;Gaussian or Gamma ) or copulas composed of discrete distributions (e.g., Negative Binomial or Poisson), but not for mixed ones. I admit, I ended up <a href="claude_copula.zip">futzing around with Claude</a> for a while on that, alongside a really nice paper, and got a prety good result - but IANAS and would need to spend a lot more time with it before trusting it. But it looks like it works?</p>
+<p>In order to use copulas - and here we will use <code>dcopula()</code> for continuous values, you need both the probability density (e.g., from dnorm) and the cummulative distribution (e.g., from <code>pnorm()</code>) for predicted values relative to observations. Here, we’ll use that centering trick again because it’s easy. So, let’s take our iv model and recode it with a coupula assuming a Gaussian copula.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1">whalen_cop_mod <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">function</span>(data, params){</span>
+<span id="cb7-2">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># make it all local</span></span>
+<span id="cb7-3">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">getAll</span>(data, params)</span>
+<span id="cb7-4">  </span>
+<span id="cb7-5">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># what are we observing?</span></span>
+<span id="cb7-6">  grazers <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">OBS</span>(grazers)</span>
+<span id="cb7-7">  epis <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">OBS</span>(epis)</span>
+<span id="cb7-8">  </span>
+<span id="cb7-9">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># grazer and epi fitted model</span></span>
+<span id="cb7-10">  grazers_hat <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> trt_grazer <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> trt <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> grazer_int</span>
+<span id="cb7-11">  epis_hat <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> grazers_epis <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> grazers <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> epis_int</span>
+<span id="cb7-12">  </span>
+<span id="cb7-13">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Now, the variances and covariances</span></span>
+<span id="cb7-14">  sigma_grazers <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">exp</span>(log_sigma_grazers)</span>
+<span id="cb7-15">  sigma_epis <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">exp</span>(log_sigma_epis)</span>
+<span id="cb7-16">  rho   <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">tanh</span>(atanh_rho)</span>
+<span id="cb7-17"></span>
+<span id="cb7-18"></span>
+<span id="cb7-19">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># get your ps and ds for the copula</span></span>
+<span id="cb7-20">   <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># likelihood with gaussian copula</span></span>
+<span id="cb7-21">  grazers_p <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">pnorm</span>(grazers <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> grazers_hat, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>, sigma_grazers)</span>
+<span id="cb7-22">  epis_p <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">pnorm</span>(epis <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> epis_hat, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>, sigma_epis)</span>
+<span id="cb7-23"></span>
+<span id="cb7-24">  grazers_d <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> </span>
+<span id="cb7-25">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">dnorm</span>(grazers <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> grazers_hat, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>, sigma_grazers, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">log =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>)</span>
+<span id="cb7-26">  epis_d <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> </span>
+<span id="cb7-27">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">dnorm</span>(epis <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> epis_hat, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>, sigma_epis, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">log =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>)</span>
+<span id="cb7-28"></span>
+<span id="cb7-29">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># the negative log likelihood from the copula</span></span>
+<span id="cb7-30"> nll <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sum</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">dcopula</span>(grazers_d, epis_d, grazers_p, epis_p, </span>
+<span id="cb7-31">              <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">copula =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">cgaussian</span>(rho), </span>
+<span id="cb7-32">              <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">log =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>))</span>
+<span id="cb7-33">  </span>
+<span id="cb7-34">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">ADREPORT</span>(rho);</span>
+<span id="cb7-35">  </span>
+<span id="cb7-36">  nll</span>
+<span id="cb7-37">}</span>
+<span id="cb7-38"></span>
+<span id="cb7-39"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Now the fit</span></span>
+<span id="cb7-40">whalen_cop_fit <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">MakeADFun</span>(</span>
+<span id="cb7-41">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">func =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">cmb</span>(whalen_cop_mod, whalen),</span>
+<span id="cb7-42">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">parameters =</span> whalen_iv_params,</span>
+<span id="cb7-43">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">silent =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span></span>
+<span id="cb7-44">)</span>
+<span id="cb7-45"></span>
+<span id="cb7-46">whalen_cop_obj <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">with</span>(whalen_cop_fit,</span>
+<span id="cb7-47">                      <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">nlminb</span>(par, fn, gr))</span></code></pre></div></div>
+</div>
+<p>Does it blend?</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1">co_p <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sdreport</span>(whalen_cop_fit) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb8-2">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">summary</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb8-3">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as_tibble</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">rownames =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"parameters"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb8-4">  janitor<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">clean_names</span>()  <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb8-5">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">rename</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">estimate_cop =</span>  estimate,</span>
+<span id="cb8-6">         <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">std_error_cop =</span> std_error)</span>
+<span id="cb8-7"></span>
+<span id="cb8-8"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">left_join</span>(iv_p, co_p) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb8-9">  knitr<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">kable</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">digits =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb8-10">  kableExtra<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">kable_classic</span>()</span></code></pre></div></div>
+<div class="cell-output-display">
+<table class="lightable-classic caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;" data-quarto-table-cell-role="th">parameters</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">estimate</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">std_error</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">estimate_cop</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">std_error_cop</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">trt_grazer</td>
+<td style="text-align: right;">-0.724</td>
+<td style="text-align: right;">0.111</td>
+<td style="text-align: right;">-0.724</td>
+<td style="text-align: right;">0.111</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">grazer_int</td>
+<td style="text-align: right;">-0.145</td>
+<td style="text-align: right;">0.111</td>
+<td style="text-align: right;">-0.145</td>
+<td style="text-align: right;">0.111</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">grazers_epis</td>
+<td style="text-align: right;">-0.996</td>
+<td style="text-align: right;">0.169</td>
+<td style="text-align: right;">-0.996</td>
+<td style="text-align: right;">0.169</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">epis_int</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.120</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.120</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">log_sigma_grazers</td>
+<td style="text-align: right;">-0.376</td>
+<td style="text-align: right;">0.112</td>
+<td style="text-align: right;">-0.376</td>
+<td style="text-align: right;">0.112</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">log_sigma_epis</td>
+<td style="text-align: right;">-0.276</td>
+<td style="text-align: right;">0.140</td>
+<td style="text-align: right;">-0.276</td>
+<td style="text-align: right;">0.140</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">atanh_rho</td>
+<td style="text-align: right;">0.615</td>
+<td style="text-align: right;">0.220</td>
+<td style="text-align: right;">0.615</td>
+<td style="text-align: right;">0.220</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">rho</td>
+<td style="text-align: right;">0.547</td>
+<td style="text-align: right;">0.154</td>
+<td style="text-align: right;">0.547</td>
+<td style="text-align: right;">0.154</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Bazinga - they are the same. So, an alternate, but more flexible, framework that can be of use.</p>
+</section>
+<section id="getting-non-normal-and-correlated" class="level2">
+<h2 class="anchored" data-anchor-id="getting-non-normal-and-correlated">Getting Non-Normal and Correlated</h2>
+<p>There are a few forms of copulas, but assuming an underlying gaussian structure and using correlation is a great start when you are dealing with any set of marginal distributions. Let’s explore the above example and the consequences of not accommodating correlated error for the IV analysis using the OG data from the Whalen paper. The data I’ve presented above is transformed and scaled. But, the original data used counts of grazers and a non-logged chlorophyll value for epiphytes. Let’s take a gander.</p>
+<div class="cell" data-messages="false">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1">whalen_raw <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> readr<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">read_csv</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"https://raw.githubusercontent.com/jebyrnes/bayesian_sem/be40c9aa7b0a589fdf7043bdd9bfdbe75d8060f5/Whalen_grazer_removal_2009_summary.csv"</span>)</span>
+<span id="cb9-2"></span>
+<span id="cb9-3">whalen_untrans <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> whalen_raw <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb9-4">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mutate</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">grazers =</span>  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">exp</span>(LNGammarids<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span>LNCaprellids)<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1e3</span>,</span>
+<span id="cb9-5">        <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">epis =</span> chla,</span>
+<span id="cb9-6">        <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">trt =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">ifelse</span>(pesticide.treatment<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>,<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>,<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb9-7">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">select</span>(trt, grazers, epis) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb9-8">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">na.omit</span>()</span>
+<span id="cb9-9"></span>
+<span id="cb9-10">GGally<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">ggpairs</span>(whalen_untrans)</span></code></pre></div></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="https://imachordata.com/posts/20261215_sem_correlated_error_rtmb_files/figure-html/unnamed-chunk-10-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Whoah. Thar be non-normality! What distributions should we chose here? For grazers……….. I’m gonna go lognormal with a potential for variance to change with the treatment. Why? Well, first off, any complex distribution will be potentially difficult to fit as we only have two levels. Second, the lognormal shape of the data - the outliers - suggests that a log link will be needed, and a log-normal is a good first try here. A negative binomial or poisson could work (spoiler: I tried, it didn’t, really), and I’m modeling variance to accomodate for any mean-variance scaling. Let’s take a look at that:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(glmmTMB)</span>
+<span id="cb10-2">m1 <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">glmmTMB</span>(grazers <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span> trt, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">data =</span> whalen_untrans, </span>
+<span id="cb10-3">              <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">family =</span> lognormal)</span>
+<span id="cb10-4"></span>
+<span id="cb10-5">performance<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">check_residuals</span>(m1) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">plot</span>()</span></code></pre></div></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="https://imachordata.com/posts/20261215_sem_correlated_error_rtmb_files/figure-html/unnamed-chunk-11-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>What about epis? Given that we’re talking about chla - so, biomass of things growing over time (or a proxy thereof), I’m going to go with Gamma as a good way to describe the process.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1">m2 <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">glmmTMB</span>(epis <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span> grazers, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">data =</span> whalen_untrans, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">family =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">Gamma</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">link =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"log"</span>))</span>
+<span id="cb11-2"></span>
+<span id="cb11-3">performance<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">check_residuals</span>(m2) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">plot</span>()</span></code></pre></div></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="https://imachordata.com/posts/20261215_sem_correlated_error_rtmb_files/figure-html/unnamed-chunk-12-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Looks good!</p>
+<p>OK, so we have a lognormal and a Gamma. What’s great is that we can follow the same model formulation as above - get the density and cdf - and then use the same coupula. We just have to use different marginal distribtions. But, we can just change around that section of the model, and otherwise it should be fine.</p>
+<section id="two-notes-on-glms-first" class="level3">
+<h3 class="anchored" data-anchor-id="two-notes-on-glms-first">Two notes on GLMs first</h3>
+<p>So - I think conceptually most ecologists understand what’s happening with a glm. We’re using a different probability distribution to describe residual variance. However, the way those are implemented and translated can hide a lot of detail. Particularly if you go off-menu, as it were, for your distributions in ways that look more user-friendly, but hide some detail. Case in point a lognormal is here paramaterized with meanlog and sdlog. What does that mean? Similarly, rather than go through and calculate a shape parameter, it might betempting to use <code>RTMBdist::dgamma2()</code> as it has a sd paramter. I know when I first looked at this problem, it’s what I grabbed!</p>
+<p>So, a bit of buyer - not beware, but buyer take care - and learn more in the process!</p>
+<p>On the log-normal, the documentation for <code>RTMBdist::dlnorm()</code> talks about meanlog and sdlog being on the natural scale. It’s worth taking a gander over at <a href="https://en.wikipedia.org/wiki/Log-normal_distribution">ye olde wikipedia</a> to look at the parameterization of meanlog and sdlog. Similarly, there’s a nice <a href="https://github.com/glmmTMB/glmmTMB/issues/677">github issue for glmmTMB</a> talking about this. The formula for what goes into the dlnorm is slightly different than what you’d expect. I’ve include a reworked version here - checked to make sure the results of a lone RTMB model would match glmmTMB.</p>
+<p>Second, <code>RTMBdist::dgamma2()</code> looks nice as it takes a mean and an SD argument. But, if you fit one parameter for the sd, the shape will change constantly to keep that SD constant regardless of the fit value. That’s not what we want - we want the sd to change with the mean. Fortunately here there is a simple answer - just multiply it by the fit value.</p>
+<p>This is what I mean by buyer be aware. Start with some simple models fit using established frameworks and make sure you are on point before building up to the big kahuna Structural Equation Model. Be sure you can explain why they do not match (e.g., the imposition of correlated error should make them not match - but just stringing relationships together, they should match, and get worried if they don’t).</p>
+<p>As the saying goes, check yourself before you wreck yourself.</p>
+</section>
+<section id="the-copula-correlated-error-model" class="level3">
+<h3 class="anchored" data-anchor-id="the-copula-correlated-error-model">The Copula Correlated Error Model</h3>
+<p>OK, here’s the model, then, with those two caveats. There is, well, one more. In developing this model, it really didn’t like plnorm. There’s a precedence conflict between RTMBdist and base R. The simple solution (which works just fine) is to use pnorm on log of the observed variable. A PITA, but, there you go.</p>
+<p>See - every bit of complexity makes you think and reason. So make sure this is what you want! In this case, it is! I wanna know what happens if we fit this as an IV model!</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1">whalen_ng_cop_mod <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">function</span>(data, params){</span>
+<span id="cb12-2">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># make it all local</span></span>
+<span id="cb12-3">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">getAll</span>(data, params)</span>
+<span id="cb12-4">  </span>
+<span id="cb12-5">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># what are we observing?</span></span>
+<span id="cb12-6">  grazers <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">OBS</span>(grazers)</span>
+<span id="cb12-7">  epis <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">OBS</span>(epis)</span>
+<span id="cb12-8">  </span>
+<span id="cb12-9">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># grazer and epi fitted model</span></span>
+<span id="cb12-10">  grazers_hat_log <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> trt_grazer <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> trt <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> grazer_int</span>
+<span id="cb12-11">  epis_hat_log <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> grazers_epis <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> grazers <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> epis_int</span>
+<span id="cb12-12">  </span>
+<span id="cb12-13">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># For grazer model, we'll need a meanlog and sdlog on </span></span>
+<span id="cb12-14">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># a natural scale</span></span>
+<span id="cb12-15">  grazers_hat <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">exp</span>(grazers_hat_log)</span>
+<span id="cb12-16">  sigma_grazers <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">exp</span>(log_sigma_grazers)</span>
+<span id="cb12-17">  sdlog_g   <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sqrt</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">log</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> sigma_grazers<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">^</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> grazers_hat<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">^</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>))</span>
+<span id="cb12-18">  meanlog_g <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">log</span>(grazers_hat) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> sdlog_g<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">^</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span></span>
+<span id="cb12-19">  </span>
+<span id="cb12-20">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Now, the variances and covariances</span></span>
+<span id="cb12-21">  sigma_epis <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">exp</span>(log_sigma_epis)</span>
+<span id="cb12-22">  rho   <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">tanh</span>(atanh_rho)</span>
+<span id="cb12-23"></span>
+<span id="cb12-24"></span>
+<span id="cb12-25">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># get your ps and ds for the copula</span></span>
+<span id="cb12-26">   <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># likelihood with gaussian copula</span></span>
+<span id="cb12-27">  grazers_p <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">pnorm</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">log</span>(grazers), meanlog_g, sdlog_g)</span>
+<span id="cb12-28">  epis_p <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">pgamma2</span>(epis, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">exp</span>(epis_hat_log), <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">exp</span>(epis_hat_log)<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span>sigma_epis)</span>
+<span id="cb12-29"></span>
+<span id="cb12-30">  grazers_d <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> </span>
+<span id="cb12-31">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">dlnorm</span>(grazers, meanlog_g, sdlog_g, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">log =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>)</span>
+<span id="cb12-32">  epis_d <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> </span>
+<span id="cb12-33">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">dgamma2</span>(epis, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">exp</span>(epis_hat_log), <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">exp</span>(epis_hat_log)<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span>sigma_epis, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">log=</span><span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>)</span>
+<span id="cb12-34"></span>
+<span id="cb12-35">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># the negative log likelihood from the copula</span></span>
+<span id="cb12-36"> nll <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sum</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">dcopula</span>(grazers_d, epis_d, grazers_p, epis_p, </span>
+<span id="cb12-37">              <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">copula =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">cgaussian</span>(rho), </span>
+<span id="cb12-38">              <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">log =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>))</span>
+<span id="cb12-39">  </span>
+<span id="cb12-40">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">ADREPORT</span>(rho);</span>
+<span id="cb12-41">  </span>
+<span id="cb12-42">  nll</span>
+<span id="cb12-43">}</span></code></pre></div></div>
+</div>
+<p>Beautiful!</p>
+</section>
+<section id="start-values" class="level3">
+<h3 class="anchored" data-anchor-id="start-values">Start Values</h3>
+<p>OK, before we go into the fit - let’s take a breather. Again.</p>
+<p>Like priors, start values can be fiddly. Actually, they can be even more fiddly, as starting far far away or in an unrealistic space can make your likelihood algorithm go funky. It’s one reason why we often scale and transform things - to reduce the funk. Here is no different. What’s different between an SEM and just fitting models - particularly given the copula we are fitting - is that values will change from their univariate relationships, but, we do not know how much. However, why not start our algorithm from a place we have reasonable certainty it will work from. Here, we have two glms that we can pull parameters from. In other cases, you won’t - but, you can likely fit something <em>simple</em> that will at least yield reasonable starting values.</p>
+<p>So, let’s pull start values from m1 and m2 above. We could also do the same for the sigmas, but, this blended, so, let’s go with it! Also, note again, this is a place where you benefit from being able to draw information from simpler models before you dive off of the deep end.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># params</span></span>
+<span id="cb13-2">whalen_ng_iv_params <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">list</span>(</span>
+<span id="cb13-3">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">trt_grazer =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">fixef</span>(m1)<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>cond[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>],</span>
+<span id="cb13-4">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">grazer_int =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">fixef</span>(m1)<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>cond[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>],</span>
+<span id="cb13-5">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">grazers_epis =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">fixef</span>(m2)<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>cond[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>],</span>
+<span id="cb13-6">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">epis_int =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">fixef</span>(m2)<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>cond[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>],</span>
+<span id="cb13-7">  </span>
+<span id="cb13-8">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">log_sigma_grazers =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">log</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sd</span>(whalen_untrans<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>grazers)),</span>
+<span id="cb13-9">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">log_sigma_epis =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">log</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sd</span>(whalen_untrans<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>epis)),</span>
+<span id="cb13-10">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">atanh_rho =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span></span>
+<span id="cb13-11">)</span></code></pre></div></div>
+</div>
+<p>Looks good. Let’s fit!</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Now the fit</span></span>
+<span id="cb14-2">whalen_ng_cop_fit <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">MakeADFun</span>(</span>
+<span id="cb14-3">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">func =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">cmb</span>(whalen_ng_cop_mod, whalen_untrans),</span>
+<span id="cb14-4">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">parameters =</span> whalen_ng_iv_params,</span>
+<span id="cb14-5">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">silent =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span></span>
+<span id="cb14-6">)</span>
+<span id="cb14-7"></span>
+<span id="cb14-8"></span>
+<span id="cb14-9">whalen_ng_cop_obj <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">with</span>(whalen_ng_cop_fit,</span>
+<span id="cb14-10">                      <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">nlminb</span>(par, fn, gr))</span></code></pre></div></div>
+</div>
+</section>
+</section>
+<section id="did-our-iv-approach-make-a-difference-in-non-gaussian-space" class="level2">
+<h2 class="anchored" data-anchor-id="did-our-iv-approach-make-a-difference-in-non-gaussian-space">Did our IV approach make a difference in non-gaussian space?</h2>
+<p>Let’s compare this fit to a model without the copula. First, here’s the model and fit.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1">whalen_ng_mod <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">function</span>(data, params){</span>
+<span id="cb15-2">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># make it all local</span></span>
+<span id="cb15-3">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">getAll</span>(data, params)</span>
+<span id="cb15-4">  </span>
+<span id="cb15-5">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># what are we observing?</span></span>
+<span id="cb15-6">  grazers <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">OBS</span>(grazers)</span>
+<span id="cb15-7">  epis <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">OBS</span>(epis)</span>
+<span id="cb15-8">  </span>
+<span id="cb15-9">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># grazer and epi fitted model</span></span>
+<span id="cb15-10">  grazers_hat_log <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> trt_grazer <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> trt <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> grazer_int</span>
+<span id="cb15-11">  epis_hat_log <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> grazers_epis <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> grazers <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> epis_int</span>
+<span id="cb15-12">  </span>
+<span id="cb15-13">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># For grazer model, we'll need a meanlog and sdlog on </span></span>
+<span id="cb15-14">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># a natural scale</span></span>
+<span id="cb15-15">  grazers_hat <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">exp</span>(grazers_hat_log)</span>
+<span id="cb15-16">  sigma_grazers <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">exp</span>(log_sigma_grazers)</span>
+<span id="cb15-17">  sdlog_g   <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sqrt</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">log</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> sigma_grazers<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">^</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> grazers_hat<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">^</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>))</span>
+<span id="cb15-18">  meanlog_g <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">log</span>(grazers_hat) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> sdlog_g<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">^</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span></span>
+<span id="cb15-19">  </span>
+<span id="cb15-20">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Now, the variances and covariances</span></span>
+<span id="cb15-21">  sigma_epis <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">exp</span>(log_sigma_epis)</span>
+<span id="cb15-22"></span>
+<span id="cb15-23"></span>
+<span id="cb15-24">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># get your ps and ds for the copula</span></span>
+<span id="cb15-25">   <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># likelihood with gaussian copula</span></span>
+<span id="cb15-26">    grazers <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">%~%</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">dlnorm</span>(meanlog_g, </span>
+<span id="cb15-27">                     sdlog_g)</span>
+<span id="cb15-28">    </span>
+<span id="cb15-29">    epis <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">%~%</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">dgamma2</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">exp</span>(epis_hat_log),</span>
+<span id="cb15-30">                     <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">exp</span>(epis_hat_log)<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span>sigma_epis)</span>
+<span id="cb15-31">    </span>
+<span id="cb15-32">}</span>
+<span id="cb15-33"></span>
+<span id="cb15-34"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Now the fit</span></span>
+<span id="cb15-35">whalen_ng_fit <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">MakeADFun</span>(</span>
+<span id="cb15-36">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">func =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">cmb</span>(whalen_ng_mod, whalen_untrans),</span>
+<span id="cb15-37">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">parameters =</span> </span>
+<span id="cb15-38">    whalen_ng_iv_params[<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">names</span>(whalen_ng_iv_params) </span>
+<span id="cb15-39">                        <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">!=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"atanh_rho"</span>],</span>
+<span id="cb15-40">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">silent =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span></span>
+<span id="cb15-41">)</span>
+<span id="cb15-42"></span>
+<span id="cb15-43"></span>
+<span id="cb15-44">whalen_ng_obj <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">with</span>(whalen_ng_fit,</span>
+<span id="cb15-45">                      <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">nlminb</span>(par, fn, gr))</span></code></pre></div></div>
+</div>
+<p>Now, let’s compare the parameters.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1">cop_params <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">summary</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sdreport</span>(whalen_ng_cop_fit)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb16-2">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as_tibble</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">rownames =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"parameter"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb16-3">  janitor<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">clean_names</span>()</span>
+<span id="cb16-4"></span>
+<span id="cb16-5">nv_params <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">summary</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sdreport</span>(whalen_ng_fit)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb16-6">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as_tibble</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">rownames =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"parameter"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb16-7">  janitor<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">clean_names</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb16-8">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">rename</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">estimate_ng =</span> estimate,<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">std_error_ng =</span> std_error)</span>
+<span id="cb16-9"></span>
+<span id="cb16-10"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">left_join</span>(cop_params, nv_params)</span></code></pre></div></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 8 × 5
+  parameter         estimate std_error estimate_ng std_error_ng
+  &lt;chr&gt;                &lt;dbl&gt;     &lt;dbl&gt;       &lt;dbl&gt;        &lt;dbl&gt;
+1 trt_grazer         -0.428     0.116     -0.550         0.0923
+2 grazer_int         -1.44      0.262     -1.43          0.259 
+3 grazers_epis       -0.149     0.0693    -0.210         0.0420
+4 epis_int           -0.0287    0.0692    -0.00750       0.0680
+5 log_sigma_grazers   0.377     0.446      0.442         0.444 
+6 log_sigma_epis     -0.346     0.0641    -0.355         0.0618
+7 atanh_rho          -0.240     0.160     NA            NA     
+8 rho                -0.235     0.152     NA            NA     </code></pre>
+</div>
+</div>
+<p>As you can see, the IV model shows that the effects are a bit muted. Other things are happening in the system! The SEs are still a bit large for my taste, but, it’s a good start. It might be worth looking at the bivariate distribution of densities to see if the gaussian was the right choice or if perhaps a Gumbel or Clayton might have been a better copula choice. But, I will leave that to you to play with.</p>
+</section>
+<section id="why-did-we-do-this" class="level2">
+<h2 class="anchored" data-anchor-id="why-did-we-do-this">Why did we do this</h2>
+<p>Correlated errors are an incredibly powerful tool from SEM. As we will see next time (I promise), they become very important in testing model structure with latent variables. They’re also SUPER powerful for instrumental variables and/or if you have a good <em>a priori</em> DAG that implies you will need to think about them. What I hope I’ve shown is that with RTMB, you can do this in a Gaussian world fairly easily, and, with a little brain-work, you can extend the basic result into a non-Gaussian world. Does it take work? Yes. Is it worth it? Heck yeah.</p>
+
+
+</section>
+
+ ]]></description>
+  <category>R</category>
+  <category>statistics</category>
+  <category>RTMB</category>
+  <guid>https://imachordata.com/posts/20261215_sem_correlated_error_rtmb.html</guid>
+  <pubDate>Tue, 15 Dec 2026 05:00:00 GMT</pubDate>
+</item>
 <item>
   <title>Counterfactual Prediction and Simulation with SEMs in RTMB</title>
   <dc:creator>Jarrett Byrnes</dc:creator>
@@ -11615,112 +13470,6 @@ font-style: italic;">## [1,] 45.2057 50.16215</span></span></code></pre></div></
  ]]></description>
   <guid>https://imachordata.com/posts/20170331_introducing-the-open-derby-guest-post.html</guid>
   <pubDate>Fri, 31 Mar 2017 04:00:00 GMT</pubDate>
-</item>
-<item>
-  <title>Which library to use to teach linear models &amp; likelihood</title>
-  <dc:creator>Jarrett Byrnes</dc:creator>
-  <link>https://imachordata.com/posts/20170109_which-library-to-use-to-teach-linear-models-likelihood.html</link>
-  <description><![CDATA[ 
-<header class="global-header" style="background-image:url(/images/bg.jpg)">
-  <section class="header-text">
-    <div class="site-title"><a href="../">I'm a Chordata! Urochordata!</a></div>
-    <div class="tag-line">Marine Data Science for All, Regardless of Backbone!</div>
-    <div class="navbar-container">
-      <a class="header-btn" href="../about/">About</a>
-      <a class="header-btn" href="../categories/">Categories</a>
-      <a class="header-btn" href="https://bsky.app/profile/jebyrnes.bsky.social">Bluesky</a>
-      <a class="header-btn" href="https://celp-lab.org">Lab Site</a>
-      <div class="header-btn" id="quarto-search" title="Search"></div>
-    </div>
-  </section>
-</header>
-<script>
-/* Quarto injects this file inside <main>; move the banner to the top of <body> so it can be full width. */
-(function () {
-  var h = document.querySelector('header.global-header');
-  if (h && h.parentNode !== document.body) document.body.insertBefore(h, document.body.firstChild);
-})();
-</script>
-
-
-
-
-<p>I’ve been teaching likelihood to grad students for the past few years using the wonderful <a href="https://cran.r-project.org/web/packages/bbmle/index.html">bbmle</a> package from Ben Bolker. I really love it’s flexibility and the way you can get students into fitting anything their imagination can countenance. But there’s a small cost to that. First, their imagination, when they first meet likelihood, is….not ready. I teach linear models using least squares, then likelihood, then Bayes, in order to show the full range of inferential possibilities. In the past, when I got to likelihood not only did I showcase the possibilities for fitting a straight line with a normal error distribution, but I also inserted the possibility of other error distributions and at least hinted at the possibility of other shapes of lines.</p>
-<p>I also taught them the canned “formula” interface to the <em>mle2</em> function as well as how to write a function for a model - thus introducing them to the wild world of optimizers.</p>
-<p>In this year’s iteration, I’ve been trying to pair a lot back, and move from teaching loops and the like to teaching <em>dplyr</em> and a more functional programming style. We hadn’t even hit functions by the time we hit likelihood (and didn’t ever - but that’s partially due to this being v 2.0 of my intro class, and functions will be hit in v 2.1). So I only taught straight lines with a normal error distribution using the formula interface.</p>
-<p>It…went OK. Given that we move next into <a href="http://mc-stan.org/interfaces/rstanarm">rstanarm</a> for Bayes, the lack of a common syntax with both least squares and our Bayesian efforts was a bit more jarring this year. Particularly given the need to supply start values, coefficient names, and the issues one quickly runs into when you need to put limits on parameters, like standard deviations.</p>
-<p>So in thinking about what to do, I went back to <em>glm</em> as an easier way to introduce fitting linear models with likelihood - particularly as then it’s an easy slide to <em>stan_glm</em>. But <a href="https://cran.r-project.org/web/packages/bbmle/index.html">bbmle</a> provides some nice tools - it’s implementation of <em>profile</em> is so straightforward - although I make students do that by hand anyway. In <em>glm</em>, the resulting profile plots are kinda wonky and take too much explanation.</p>
-<p>But…. then someone pointed out the <em>offset</em> argument that lets you fix. So, let’s say you have the following data frame.</p>
-<pre><code>library(dplyr)
-adf %
-  mutate(y=rnorm(100, 5*x, 90))</code></pre>
-<p>You can fit this with glm and check out the coefficients</p>
-<pre><code>summary(glm(y ~ x, data=adf, family=gaussian())</code></pre>
-<p>But, what if you want to get the profile likelihood for the intercept? Using offset, you can fix a coefficient value. Say, to 1 or 2, for the slope.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><span class="fu" style="color: #4758AB;
-background-color: null;
-font-style: inherit;">glm</span>(y <span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">~</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>, <span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;">offset=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2</span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span>x, <span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;">data=</span>adf)</span>
-<span id="cb3-2"><span class="fu" style="color: #4758AB;
-background-color: null;
-font-style: inherit;">glm</span>(y <span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">~</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>, <span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;">offset=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span>x, <span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;">data=</span>adf)</span></code></pre></div></div>
-<p>Vundebar!</p>
-<p>Now, we can wrap this in with dplyr. I’m going to do this inefficiently (fit the model twice) as I’m trying to figure out how to do this without map. Which also was not a huge success - I need to give it more time. Functions and map. These are what needs to be hit next year a bit more solidly.</p>
-<pre><code>### Fit a bunch of slope coefficients to make a profile
-### for the intercept
-coefFrame %
-  rowwise() %&gt;%
-  mutate(int = coef(glm(y ~ 1, offset=b1*x, data=adf)),
-         LL = logLik(glm(y ~ 1, offset=b1*x, data=adf))[1])
-
-plot(LL ~ b1, data=coefFrame)</code></pre>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><a href="http://www.imachordata.com/?attachment_id=1814"><img src="http://www.imachordata.com/wp-content/uploads/2017/01/Rplot03-300x185.jpeg" class="img-fluid figure-img"></a></p>
-<figcaption>rplot03</figcaption>
-</figure>
-</div>
-<p>Works great!</p>
-<p>Now we can get the upper and lower 95% CI.</p>
-<pre><code>critVal %
-  filter(LL&gt;critVal) %&gt;%
-  slice(c(1,n()))</code></pre>
-<p>Again, straightforward.</p>
-<p>Hrm.</p>
-<p>Given that I’m not using the full power of bbmle, and getting into the nitty gritty of algorithms, etc., slows things down - and that by jettisoning that weight I think I can fill it with a jump right into AIC rather than wait until we hit with MLR, this simple example makes me thing that next year… yeah, it’s time to introduce the GLM function sooner and leave bbmle for semester 2.</p>
-<p>Note, you can do this with <em>lm</em> and an offset argument as well. But, by introducing, as I ponder this, I think that perhaps we can begin to think about non-normality earlier? Maybe? I need to ponder this.</p>
-<p>Code in <a href="https://gist.github.com/jebyrnes/37f01b1c231c17e7dfff888ca5392825" class="uri">https://gist.github.com/jebyrnes/37f01b1c231c17e7dfff888ca5392825</a></p>
-
-
-
- ]]></description>
-  <category>R</category>
-  <category>statistics</category>
-  <guid>https://imachordata.com/posts/20170109_which-library-to-use-to-teach-linear-models-likelihood.html</guid>
-  <pubDate>Mon, 09 Jan 2017 05:00:00 GMT</pubDate>
 </item>
 </channel>
 </rss>

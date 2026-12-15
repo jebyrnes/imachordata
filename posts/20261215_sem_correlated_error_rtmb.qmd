@@ -1,0 +1,536 @@
+---
+title: "Correlated Errors, SEM, Instrumental Variables, and RTMB"
+
+author: "Jarrett Byrnes"
+date: '2026-12-15'
+warning: false
+toc: true
+
+
+categories:
+- R
+- statistics
+- RTMB
+
+keywords:
+- R
+- RTMB
+---
+
+While a DAG will tell you the "causal" links between different variables in a system, in SEM we also often include correlated error between pairs of variables - even if one variable predicts the other! Why? Well, our DAG of a system might include unmeasured variables for which there are no indicators, we might have some uncertainty as to whether or not there are feedbacks in a system, there might be a physical contraint between two variables, and more. Yes, yes, [this can be abused](https://cmss.univnt.ro/wp-content/uploads/vol/split/vol_III_issue_1/CMSS_vol_III_issue_1_art.001.pdf), but it is also terribly useful - and common!
+
+One of my favorite uses of correlated errors in SEM is as a way to perform an instrumental variables regression - or include instruments in a far messier model. [Jim Grace covers this very well](https://besjournals.onlinelibrary.wiley.com/doi/10.1111/2041-210X.13600) (and if you don't know what I'm talking about with respect to IV, read [Bruce Kendall's statistical symphony](https://academic.oup.com/book/41052/chapter/349378513) - it's lovely). In essence, in an SEM, if we have a good instrumental variables setup, you can then allow the error for the causal variable of interest and the outcome variable to covary. Let's see this in the context of the example Jim uses, [Matt Whalen's awesome amphipod experiment](https://esajournals.onlinelibrary.wiley.com/doi/abs/10.1890/12-0156.1) where a treatment changed the abundance of amphipods which then altered the abundance of epiphytes on seagrass. 
+
+Here's the problem. If we really think about the DAG of the system...
+
+```{dot}
+#tested at https://dreampuf.github.io/GraphvizOnline/
+digraph G {
+  rankdir=TB
+  node [shape = box, fontname="Helvetica", group=g1]
+  o[shape = ellipse, group=g2, label="other\nstuff"]
+
+  treatment -> grazers -> epiphytes
+  
+  o -> grazers
+  o -> epiphytes
+  
+  {rank=same; o; grazers}
+
+}
+```
+
+But we haven't measured the other stuff! I mean, Matt measured some, but not all! An IV analysis will let us resolve the causal effect of grazers. One could use [ivreg](https://cran.r-project.org/web/packages/ivreg/vignettes/ivreg.html) which uses two-staged-least-squares or other method. But, as Jim points out, with SEM, there is a neat alternative model structure - letting the error for grazers and epiphytes correlate.
+
+```{dot}
+digraph G {
+  rankdir=TB
+  splines=true
+
+
+  node [shape = box, fontname="Helvetica"]
+  s1[shape = none, label = <&sigma; <sub>1</sub>>]
+  s2[shape = none, label = <&sigma; <sub>2</sub>>]
+  
+  treatment -> grazers -> epiphytes
+  s1 -> grazers [headport=w, constraint=false]
+  s2 -> epiphytes [headport=w, constraint=false]
+  s1:w -> s2:w [constraint=false, dir=both, headport=w, tailport=w]
+  
+  {rank=same; s1; grazers}
+  {rank=same; s2; epiphytes}
+  
+
+}
+
+```
+
+## The State of Play in SEM Fitting Packages
+
+This is pretty trivial to do in [lavaan](https://book.lavaan.org/) (linking to the hot new free book by Yves on it! SO COOL!)
+
+```
+treatment ~ grazers
+grazers ~ epiphytes
+grazers ~~ epiphytes
+```
+
+It is, believe it or not, not possible in [piecewiseSEM](https://cran.r-project.org/web/packages/piecewiseSEM/index.html) as there the correlated error option merely calculates the correlation between fit models (we really should pull in ivreg as a supported model type for this stuff... note to self).
+
+But it's fairly straightforward in RTMB! 
+
+(and the [sem](https://cran.r-project.org/web/packages/sem/index.html) package and probably a few others)
+
+
+## Correlated Error in RTMB
+
+What's the special sauce? A model that has the encoded causal relationships, and then a likelihood that will incorporate the correlated error. In Jim's paper after transforming and rescaling the variables, this can be boiled down to a nice multivariate normal density. So, let's build an RTMB model!
+
+First, the data and libraries:
+
+```{r}
+#| warning: false
+#| messages: false
+
+library(RTMB)
+library(RTMBdist) #we will need this later
+library(dplyr)
+
+# here is the data from Jim's paper
+whalen <- readr::read_csv("https://raw.githubusercontent.com/jebyrnes/bayesian_sem/refs/heads/main/whalen_iv_ex.csv")
+  
+# vis
+GGally::ggpairs(whalen|>select(trt, grazers, epis))
+```
+
+OK! Looks like fun! Now, let's build an RTMB objective function. The tricky thing is that `dmvnorm()` takes both a mu and a Sigma. Sigma is a covariance matrix, but we probably want to feed in a correlation coefficient - `rho`. Fortunately, we know that $\sigma_{ab}^2 = \rho_{ab} \sigma_a \sigma_b$. Also, to constrain $rho$, what are we going to do? One good solution is using `tanh()` to transform a number to something between 0 and 1.
+
+```{r}
+x <- seq(-2,2, length.out=300)
+plot(x, tanh(x), type="l", main = "tanh(x)")
+```
+
+So, let's start by coding our model.
+
+```{r}
+whalen_iv_mod <- function(data, params){
+  # make it all local
+  getAll(data, params)
+  
+  # what are we observing?
+  grazers <- OBS(grazers)
+  epis <- OBS(epis)
+  
+  # grazer and epi fitted model
+  grazers_hat <- trt_grazer * trt + grazer_int
+  epis_hat <- grazers_epis * grazers + epis_int
+  
+  # Now, the variances and covariances
+  sigma_grazers <- exp(log_sigma_grazers)
+  sigma_epis <- exp(log_sigma_epis)
+  rho   <- tanh(atanh_rho)
+  cov_ge <- rho * sigma_grazers*sigma_epis
+  
+  # assemble the vcov matrix
+  sigma_mat <- matrix(
+    c(sigma_grazers^2, cov_ge, cov_ge, sigma_epis^2),
+    ncol = 2, byrow=TRUE
+  )
+  
+  # likelihood
+  # note how I'm centering at 0 so I can use the 
+  # %~% formulation
+  cbind(grazers-grazers_hat, epis-epis_hat) %~%
+    dmvnorm(Sigma = sigma_mat)
+  
+  ADREPORT(rho);
+}
+
+# params
+whalen_iv_params <- list(
+  trt_grazer = -1,
+  grazer_int = 0,
+  grazers_epis = -1,
+  epis_int = 0,
+  
+  log_sigma_grazers = log(sd(whalen$grazers)),
+  log_sigma_epis = log(sd(whalen$epis)),
+  atanh_rho = 0
+)
+
+# fit
+cmb <- function(f, d) function(p) f(p, d)
+
+whalen_iv_fit <- MakeADFun(
+  func = cmb(whalen_iv_mod, whalen),
+  parameters = whalen_iv_params,
+  silent = TRUE
+)
+
+whalen_iv_obj <- with(whalen_iv_fit,
+                      nlminb(par, fn, gr))
+```
+
+Easy-peasy, no? Just another likelihood!
+
+## Comparing to No Correlated Error
+
+What's great is that we can also create a version of the model without the correlation for comparison by changing the last bit of the model and the fitting just by stripping off one parameter - rho.
+
+```{r}
+whalen_noiv_mod <- function(data, params){
+  # make it all local
+  getAll(data, params)
+  
+  # what are we observing?
+  grazers <- OBS(grazers)
+  epis <- OBS(epis)
+  
+  # grazer and epi fitted model
+  grazers_hat <- trt_grazer * trt + grazer_int
+  epis_hat <- grazers_epis * grazers + epis_int
+  
+  # Now, the variances and covariances
+  sigma_grazers <- exp(log_sigma_grazers)
+  sigma_epis <- exp(log_sigma_epis)
+ 
+  # likelihood
+  grazers %~% dnorm(grazers_hat, sigma_grazers) 
+  epis %~% dnorm(epis_hat, sigma_epis) 
+}
+
+
+# make the ADfun
+whalen_noiv_fit <- MakeADFun(
+  func = cmb(whalen_noiv_mod, whalen),
+  parameters = 
+    whalen_iv_params[names(whalen_iv_params)!="atanh_rho"],
+  silent = TRUE
+)
+
+whalen_noiv_obj <- with(whalen_noiv_fit,
+                      nlminb(par, fn, gr))
+```
+
+Now, how do the results compare?
+
+```{r}
+iv_p <- sdreport(whalen_iv_fit) |>
+  summary() |>
+  as_tibble(rownames = "parameters") |>
+  janitor::clean_names() 
+
+noiv_p <- sdreport(whalen_noiv_fit) |>
+  summary() |>
+  as_tibble(rownames = "parameters") |>
+  janitor::clean_names() |>
+  rename(estimate_noiv =  estimate,
+         std_error_noiv = std_error)
+
+left_join(iv_p, noiv_p) |>
+  knitr::kable(digits = 3) |>
+  kableExtra::kable_classic()
+  
+```
+
+OK! Notice the differences in `grazer_epis` and `log_sigma_epis` between the two. Also noticed that the correlation of their errors is quite high! We needed to do this!
+
+## A Copula to a Non-Normal World
+
+OK, I hear some of you. What have I bought you that lavaan can's already do? Heck, lavaan even does random slopes and intercepts now! And some categorical outcomes! I think the strongest answer is correlated errors.... with non-normal likelihoods! How do we get there? The answer is copulas - and we can explore them in a Gaussian setting first.
+
+If you have not heard about **copulas** before, they are incredibly cool. In essence, ways of uniting multiple distributions together and accounting for relationships between variables. The core idea is that the marginals of the distribution can be anything (and therein is a lot of fiddly details). However, by transforming to quantile/cdf space, we can then model the correlation between very different distributions. I'm sure I'm explaining it horribly, so, I cannot urge you enough to go read [this explainer](https://datascienceplus.com/modelling-dependence-with-copulas/) with some figures that will make you say "Oh, yes, that's actually kinda simple". Or for more math and more detail, [see here](https://bochang.me/blog/posts/copula/). 
+
+`RTMBdist` has density distribution functions for copulas composed of continuous distributions (e.g. Gaussian or Gamma ) or copulas composed of discrete distributions (e.g., Negative Binomial or Poisson), but not for mixed ones. I admit, I ended up [futzing around with Claude](claude_copula.zip) for a while on that, alongside a really nice paper, and got a prety good result - but IANAS and would need to spend a lot more time with it before trusting it. But it looks like it works?
+
+In order to use copulas - and here we will use `dcopula()` for continuous values, you need both the probability density (e.g., from dnorm) and the cummulative distribution (e.g., from `pnorm()`) for predicted values relative to observations. Here, we'll use that centering trick again because it's easy. 
+So, let's take our iv model and recode it with a coupula assuming a Gaussian copula.
+
+```{r}
+whalen_cop_mod <- function(data, params){
+  # make it all local
+  getAll(data, params)
+  
+  # what are we observing?
+  grazers <- OBS(grazers)
+  epis <- OBS(epis)
+  
+  # grazer and epi fitted model
+  grazers_hat <- trt_grazer * trt + grazer_int
+  epis_hat <- grazers_epis * grazers + epis_int
+  
+  # Now, the variances and covariances
+  sigma_grazers <- exp(log_sigma_grazers)
+  sigma_epis <- exp(log_sigma_epis)
+  rho   <- tanh(atanh_rho)
+
+
+  # get your ps and ds for the copula
+   # likelihood with gaussian copula
+  grazers_p <- pnorm(grazers - grazers_hat, 0, sigma_grazers)
+  epis_p <- pnorm(epis - epis_hat, 0, sigma_epis)
+
+  grazers_d <- 
+    dnorm(grazers - grazers_hat, 0, sigma_grazers, log = TRUE)
+  epis_d <- 
+    dnorm(epis - epis_hat, 0, sigma_epis, log = TRUE)
+
+  # the negative log likelihood from the copula
+ nll <- -sum(dcopula(grazers_d, epis_d, grazers_p, epis_p, 
+              copula = cgaussian(rho), 
+              log = TRUE))
+  
+  ADREPORT(rho);
+  
+  nll
+}
+
+# Now the fit
+whalen_cop_fit <- MakeADFun(
+  func = cmb(whalen_cop_mod, whalen),
+  parameters = whalen_iv_params,
+  silent = TRUE
+)
+
+whalen_cop_obj <- with(whalen_cop_fit,
+                      nlminb(par, fn, gr))
+```
+
+Does it blend?
+
+```{r}
+co_p <- sdreport(whalen_cop_fit) |>
+  summary() |>
+  as_tibble(rownames = "parameters") |>
+  janitor::clean_names()  |>
+  rename(estimate_cop =  estimate,
+         std_error_cop = std_error)
+
+left_join(iv_p, co_p) |>
+  knitr::kable(digits = 3) |>
+  kableExtra::kable_classic()
+  
+```
+
+Bazinga - they are the same. So, an alternate, but more flexible, framework that can be of use.
+
+## Getting Non-Normal and Correlated
+
+There are a few forms of copulas, but assuming an underlying gaussian structure and using correlation is a great start when you are dealing with any set of marginal distributions. Let's explore the above example and the consequences of not accommodating correlated error for the IV analysis using the OG data from the Whalen paper. The data I've presented above is transformed and scaled. But, the original data used counts of grazers and a non-logged chlorophyll value for epiphytes. Let's take a gander.
+
+```{r}
+#| messages: false
+#| 
+whalen_raw <- readr::read_csv("https://raw.githubusercontent.com/jebyrnes/bayesian_sem/be40c9aa7b0a589fdf7043bdd9bfdbe75d8060f5/Whalen_grazer_removal_2009_summary.csv")
+
+whalen_untrans <- whalen_raw |>
+  mutate(grazers =  exp(LNGammarids+LNCaprellids)/1e3,
+        epis = chla,
+        trt = ifelse(pesticide.treatment==0,-1,1)) |>
+  select(trt, grazers, epis) |>
+  na.omit()
+
+GGally::ggpairs(whalen_untrans)
+```
+
+Whoah. Thar be non-normality! What distributions should we chose here? For grazers........... I'm gonna go lognormal with a potential for variance to change with the treatment. Why? Well, first off, any complex distribution will be potentially difficult to fit as we only have two levels. Second, the lognormal shape of the data - the outliers - suggests that a log link will be needed, and a log-normal is a good first try here. A negative binomial or poisson could work (spoiler: I tried, it didn't, really), and I'm modeling variance to accomodate for any mean-variance scaling. Let's take a look at that:
+
+```{r}
+library(glmmTMB)
+m1 <- glmmTMB(grazers ~ trt, data = whalen_untrans, 
+              family = lognormal)
+
+performance::check_residuals(m1) |> plot()
+```
+
+What about epis? Given that we're talking about chla - so, biomass of things growing over time (or a proxy thereof), I'm going to go with Gamma as a good way to describe the process.
+
+```{r}
+#| warning: false
+m2 <- glmmTMB(epis ~ grazers, data = whalen_untrans, family = Gamma(link = "log"))
+
+performance::check_residuals(m2) |> plot()
+```
+
+Looks good!
+
+OK, so we have a lognormal and a Gamma. What's great is that we can follow the same model formulation as above - get the density and cdf - and then use the same coupula. We just have to use different marginal distribtions. But, we can just change around that section of the model, and otherwise it should be fine.
+
+### Two notes on GLMs first
+So - I think conceptually most ecologists understand what's happening with a glm. We're using a different probability distribution to describe residual variance. However, the way those are implemented and translated can hide a lot of detail. Particularly if you go off-menu, as it were, for your distributions in ways that look more user-friendly, but hide some detail. Case in point a lognormal is here paramaterized with meanlog and sdlog. What does that mean? Similarly, rather than go through and calculate a shape parameter, it might betempting to use `RTMBdist::dgamma2()` as it has a sd paramter. I know when I first looked at this problem, it's what I grabbed! 
+
+So, a bit of buyer - not beware, but buyer take care - and learn more in the process!
+
+On the log-normal, the documentation for `RTMBdist::dlnorm()` talks about meanlog and sdlog being on the natural scale. It's worth taking a gander over at  [ye olde wikipedia](https://en.wikipedia.org/wiki/Log-normal_distribution) to look at the parameterization of meanlog and sdlog. Similarly, there's a nice [github issue for glmmTMB](https://github.com/glmmTMB/glmmTMB/issues/677) talking about this. The formula for what goes into the dlnorm is slightly different than what you'd expect. I've include a reworked version here - checked to make sure the results of a lone RTMB model would match glmmTMB.
+
+Second, `RTMBdist::dgamma2()` looks nice as it takes a mean and an SD argument. But, if you fit one parameter for the sd, the shape will change constantly to keep that SD constant regardless of the fit value. That's not what we want - we want the sd to change with the mean. Fortunately here there is a simple answer - just multiply it by the fit value.
+
+This is what I mean by buyer be aware. Start with some simple models fit using established frameworks and make sure you are on point before building up to the big kahuna Structural Equation Model. Be sure you can explain why they do not match (e.g., the imposition of correlated error should make them not match - but just stringing relationships together, they should match, and get worried if they don't). 
+
+As the saying goes, check yourself before you wreck yourself.
+
+### The Copula Correlated Error Model
+
+OK, here's the model, then, with those two caveats. There is, well, one more. In developing this model, it really didn't like plnorm. There's a precedence conflict between RTMBdist and base R. The simple solution (which works just fine) is to use pnorm on log of the observed variable. A PITA, but, there you go.
+
+See - every bit of complexity makes you think and reason. So make sure this is what you want! In this case, it is! I wanna know what happens if we fit this as an IV model!
+
+
+```{r}
+whalen_ng_cop_mod <- function(data, params){
+  # make it all local
+  getAll(data, params)
+  
+  # what are we observing?
+  grazers <- OBS(grazers)
+  epis <- OBS(epis)
+  
+  # grazer and epi fitted model
+  grazers_hat_log <- trt_grazer * trt + grazer_int
+  epis_hat_log <- grazers_epis * grazers + epis_int
+  
+  # For grazer model, we'll need a meanlog and sdlog on 
+  # a natural scale
+  grazers_hat <- exp(grazers_hat_log)
+  sigma_grazers <- exp(log_sigma_grazers)
+  sdlog_g   <- sqrt(log(1 + sigma_grazers^2 / grazers_hat^2))
+  meanlog_g <- log(grazers_hat) - sdlog_g^2 / 2
+  
+  # Now, the variances and covariances
+  sigma_epis <- exp(log_sigma_epis)
+  rho   <- tanh(atanh_rho)
+
+
+  # get your ps and ds for the copula
+   # likelihood with gaussian copula
+  grazers_p <- pnorm(log(grazers), meanlog_g, sdlog_g)
+  epis_p <- pgamma2(epis, exp(epis_hat_log), exp(epis_hat_log)*sigma_epis)
+
+  grazers_d <- 
+    dlnorm(grazers, meanlog_g, sdlog_g, log = TRUE)
+  epis_d <- 
+    dgamma2(epis, exp(epis_hat_log), exp(epis_hat_log)*sigma_epis, log=TRUE)
+
+  # the negative log likelihood from the copula
+ nll <- -sum(dcopula(grazers_d, epis_d, grazers_p, epis_p, 
+              copula = cgaussian(rho), 
+              log = TRUE))
+  
+  ADREPORT(rho);
+  
+  nll
+}
+```
+
+Beautiful!
+
+### Start Values
+
+OK, before we go into the fit - let's take a breather. Again.
+
+Like priors, start values can be fiddly. Actually, they can be even more fiddly, as starting far far away or in an unrealistic space can make your likelihood algorithm go funky. It's one reason why we often scale and transform things - to reduce the funk. Here is no different. What's different between an SEM and just fitting models - particularly given the copula we are fitting - is that values will change from their univariate relationships, but, we do not know how much. However, why not start our algorithm from a place we have reasonable certainty it will work from. Here, we have two glms that we can pull parameters from. In other cases, you won't - but, you can likely fit something *simple* that will at least yield reasonable starting values.
+
+So, let's pull start values from m1 and m2 above. We could also do the same for the sigmas, but, this blended, so, let's go with it! Also, note again, this is a place where you benefit from being able to draw information from simpler models before you dive off of the deep end.
+
+```{r}
+# params
+whalen_ng_iv_params <- list(
+  trt_grazer = fixef(m1)$cond[2],
+  grazer_int = fixef(m1)$cond[1],
+  grazers_epis = fixef(m2)$cond[2],
+  epis_int = fixef(m2)$cond[1],
+  
+  log_sigma_grazers = log(sd(whalen_untrans$grazers)),
+  log_sigma_epis = log(sd(whalen_untrans$epis)),
+  atanh_rho = 0
+)
+
+```
+
+Looks good. Let's fit!
+
+```{r}
+# Now the fit
+whalen_ng_cop_fit <- MakeADFun(
+  func = cmb(whalen_ng_cop_mod, whalen_untrans),
+  parameters = whalen_ng_iv_params,
+  silent = TRUE
+)
+
+
+whalen_ng_cop_obj <- with(whalen_ng_cop_fit,
+                      nlminb(par, fn, gr))
+```
+
+## Did our IV approach make a difference in non-gaussian space?
+
+Let's compare this fit to a model without the copula. First, here's the model and fit.
+
+```{r}
+whalen_ng_mod <- function(data, params){
+  # make it all local
+  getAll(data, params)
+  
+  # what are we observing?
+  grazers <- OBS(grazers)
+  epis <- OBS(epis)
+  
+  # grazer and epi fitted model
+  grazers_hat_log <- trt_grazer * trt + grazer_int
+  epis_hat_log <- grazers_epis * grazers + epis_int
+  
+  # For grazer model, we'll need a meanlog and sdlog on 
+  # a natural scale
+  grazers_hat <- exp(grazers_hat_log)
+  sigma_grazers <- exp(log_sigma_grazers)
+  sdlog_g   <- sqrt(log(1 + sigma_grazers^2 / grazers_hat^2))
+  meanlog_g <- log(grazers_hat) - sdlog_g^2 / 2
+  
+  # Now, the variances and covariances
+  sigma_epis <- exp(log_sigma_epis)
+
+
+  # get your ps and ds for the copula
+   # likelihood with gaussian copula
+    grazers %~% dlnorm(meanlog_g, 
+                     sdlog_g)
+    
+    epis %~% dgamma2(exp(epis_hat_log),
+                     exp(epis_hat_log)*sigma_epis)
+    
+}
+
+# Now the fit
+whalen_ng_fit <- MakeADFun(
+  func = cmb(whalen_ng_mod, whalen_untrans),
+  parameters = 
+    whalen_ng_iv_params[names(whalen_ng_iv_params) 
+                        != "atanh_rho"],
+  silent = TRUE
+)
+
+
+whalen_ng_obj <- with(whalen_ng_fit,
+                      nlminb(par, fn, gr))
+```
+
+Now, let's compare the parameters.
+
+```{r}
+cop_params <- summary(sdreport(whalen_ng_cop_fit)) |>
+  as_tibble(rownames = "parameter") |>
+  janitor::clean_names()
+
+nv_params <- summary(sdreport(whalen_ng_fit)) |>
+  as_tibble(rownames = "parameter") |>
+  janitor::clean_names() |>
+  rename(estimate_ng = estimate,std_error_ng = std_error)
+
+left_join(cop_params, nv_params)
+```
+
+As you can see,  the IV model shows that the effects are a bit muted. Other things are happening in the system! The SEs are still a bit large for my taste, but, it's a good start. It might be worth looking at the bivariate distribution of densities to see if the gaussian was the right choice or if perhaps a Gumbel or Clayton might have been a better copula choice. But, I will leave that to you to play with.
+
+## Why did we do this
+
+Correlated errors are an incredibly powerful tool from SEM. As we will see next time (I promise), they become very important in testing model structure with latent variables. They're also SUPER powerful for instrumental variables and/or if you have a good *a priori* DAG that implies you will need to think about them. What I hope I've shown is that with RTMB, you can do this in a Gaussian world fairly easily, and, with a little brain-work, you can extend the basic result into a non-Gaussian world. Does it take work? Yes. Is it worth it? Heck yeah.
