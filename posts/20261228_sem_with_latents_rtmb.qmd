@@ -1,0 +1,398 @@
+---
+title: "Full SEM with Latent Variables in RTMB"
+
+author: "Jarrett Byrnes"
+date: '2026-12-28'
+warning: false
+toc: true
+bibliography: "../references.bib"
+
+
+categories:
+- R
+- statistics
+- RTMB
+
+keywords:
+- R
+- RTMB
+---
+
+
+Well. We've come all this way showing how [RTMB](https://kaskr.r-universe.dev/RTMB) can be used to fit piecewise Structural Equation Models. But. We started the whole thing thinking about [latent variables](https://imachordata.com/posts/20261110_rtmb_latent_cfa.html). And how we can use RTMB to go full SEM. We started with this model.
+
+```{dot}
+digraph G {
+
+  rankdir=LR
+  node [shape = box, fontname="Helvetica"]
+  performance[shape = ellipse]
+  s[shape = none, label = <&sigma;>]
+
+
+  geneticdist -> performance
+  
+  performance -> clonediam
+  performance -> numbstems
+  performance -> numbinfl
+  
+
+  e1 -> clonediam
+  e2 -> numbstems
+  e3 -> numbinfl
+  
+  clonediam -> e1 [style=invis]
+  numbstems -> e2 [style=invis]
+  numbinfl -> e3 [style=invis]
+
+ s -> performance  [constraint=false]
+ 
+
+}
+```
+
+
+## Let's make a model!
+
+My hope is, at this point, you see that the above is trivial. All we need to do is combine the CFA model we fit before with one additional equation where performance is influenced by genetic distance. 
+
+
+```{r}
+#| message: false
+#| warnings: false
+
+library(RTMB)
+library(dplyr) # to make our lives easier
+
+spartina <- readr::read_csv("https://raw.githubusercontent.com/jebyrnes/semclass/refs/heads/master/files/data/TravisDataForLVExample.csv") |>
+  mutate(numbstems_s = scale(numbstems),
+         clonediam_s = scale(clonediam),
+         numbinfl_s = scale(numbinfl),
+         meanht_s = scale(meanht),
+         meanwidth_s = scale(meanwidth),
+  )
+
+# function using data
+spartina_sem <- function(p, data){
+  getAll(data, p)
+
+  ### 
+  # Latent Variable Indicator Equations
+  ###
+  sigma_clonediam <- exp(log_sigma_clonediam)
+  sigma_numbstems <- exp(log_sigma_numbstems)
+  sigma_numbinfl <- exp(log_sigma_numbinfl)
+  ADREPORT(sigma_clonediam);  ADREPORT(sigma_numbstems);  ADREPORT(sigma_numbinfl);
+
+
+  
+  # latent variable indicators - now with hats
+  clonediam_hat <- pc *performance + clonediam_int
+  clonediam %~% 
+    dnorm(clonediam_hat, sigma_clonediam)
+  
+  numbstems_hat <- ps *performance + numbstems_int
+  numbstems  %~% 
+    dnorm(numbstems_hat, sigma_numbstems)
+  
+  numbinfl_hat <- pi *performance + numbinfl_int
+  numbinfl  %~% 
+    dnorm(numbinfl_hat, sigma_numbinfl)
+  
+  ###
+  # The LV itself
+  ###
+  # fixed coefs to make this identified
+  performance_sigma <- 1
+  #performance_mean <- 0 #centered
+  
+  ###
+  # The Effect of Genetic Distance on Performance
+  ###
+  performance_hat <- dist_performance * geneticdist
+
+  
+  performance %~% dnorm(performance_hat, performance_sigma)
+  
+  ##
+  # reports!
+  ##
+  
+  # Indicators
+  ADREPORT(clonediam_hat); ADREPORT(numbstems_hat);
+  ADREPORT(numbinfl_hat)
+  
+  #LV Info
+  ADREPORT(performance_sigma); ADREPORT(performance_hat); 
+
+
+  
+}
+```
+
+OK, that was... pretty clear, actually. Nothing super fancy. Just a bunch of linear relatioships. We're also fixing the sigma of our LV to 1 for identification. So far, so good. Now, let's setup some parameters as before based on the data, making sure to include a set of parameters for our LV.
+
+```{r}
+# params
+spartina_params <- list(
+  pc = 1,
+  ps = 1,
+  pi = 1,
+  
+  clonediam_int = mean(spartina$clonediam),
+  numbstems_int = mean(spartina$numbstems),
+  numbinfl_int = mean(spartina$numbinfl),
+  
+  
+  log_sigma_clonediam = sd(spartina$clonediam) |> log(),
+  log_sigma_numbstems = sd(spartina$numbstems)|> log(),
+  log_sigma_numbinfl = sd(spartina$numbinfl)|> log(),
+  performance = rep(0, nrow(spartina)),
+  
+  dist_performance = 1
+
+)
+```
+
+And then fitting is the same as it ever was.
+
+```{r}
+# here we go
+cmb <- function(f, d) function(p) f(p, d)
+
+# RTMB object
+spartina_sem_fit <- cmb(spartina_sem, spartina) |>
+  MakeADFun(spartina_params, random = "performance",
+                 silent = TRUE)
+
+#optimize
+spartina_sem_opt <- with(spartina_sem_fit,
+     nlminb(par, fn, gr))
+```
+
+## Did It Blend?
+
+As we have done previously, let's see if the coefficients match what we'd get from fitting using covariance-based estimation with lavaan!
+
+```{r}
+#| message: false
+
+library(lavaan)
+
+mod_lavaan <- "
+    performance =~ clonediam + numbstems + numbinfl
+    performance ~ geneticdist
+"
+
+
+fit_lavaan <- sem(mod_lavaan,
+                  data = spartina,
+                  meanstructure = TRUE,
+                  std.lv = TRUE
+                  )
+
+# from RTMB
+rtmb_coefs <-  sdreport(spartina_sem_fit) |> 
+  summary() |>
+  as_tibble(rownames = "term")  |>
+  filter(term != "performance") |>
+  filter(!grepl("_hat", term)) |>
+  filter(!grepl("log_", term)) |>
+  mutate(term = gsub("numb", "", term)) |>
+  janitor::clean_names()
+
+lavaan_coefs <- broom::tidy(fit_lavaan) |>
+  select(-c(op, statistic, p.value, std.lv, std.all, std.nox)) |>
+  mutate(term = gsub(" ~1 ", "_int", term),
+         term = gsub("numb", "", term),
+         term = gsub("(.*) ~~ \\1", "sigma_\\1", term),
+         term = gsub("(.).* =~ (.).*", "\\1\\2", term),
+         term = gsub("performance ~ geneticdist","dist_performance", term)) |>
+  filter(!(term %in% c("geneticdist_int", "performance_int", "clonediam_sigma", "geneticdist_sigma"))) |> 
+  rename(est_lavaan = estimate, se_lavaan = std.error)
+
+# Make a tibble with the values from lavaan
+left_join(rtmb_coefs, lavaan_coefs)
+
+# plot with a 1:1 line
+plot(estimate ~ est_lavaan, 
+     data = left_join(rtmb_coefs, lavaan_coefs), main = "comparison of term estimates")
+abline(a = 0, b = 1)
+
+plot(std_error ~ se_lavaan, 
+     data = left_join(rtmb_coefs, lavaan_coefs), main = "comparison of term SEs")
+abline(a = 0, b = 1)
+```
+
+Close! There is one difference - apparently the variance estimates for clone diameter and number of stems is worse in lavaan. I'm unclear why, and would be worth tracking down, but, for now, rtmb appears to be doing a better job. Huh.... Coefficients for loadings are the same...
+
+### But What About Model Fit?
+
+This is a funny model. In some ways, it's just a regression - `performance ~ distance` for which we cannot assess fit. But, because it's a model with a latent variable with 3 indicators, we actually have 2 residual degrees of freedom. We can see this in the lavaan fit - 
+
+```{r}
+fit_lavaan
+```
+
+which, again, is assessing how well the observed - or presumably a matrix from a saturated model- and the modeled covariance matrix of the data match one another (null hypothesis is that they are not different - or, oh, just say the whole null out loud if you'd prefer - I have only so many keystrokes in my life). 
+
+So, what would a saturated model look like? And, further, can we test for d-separation? 
+
+Let's address the saturated model first. 
+
+To create a saturated model to test against, we can remove the latent variable and instead have genetic distance affect each indicator directly. Second, all indicators should correlate with one another freely. In lavaan this would look like
+
+```{r}
+mod_lavaan_saturated <- "
+    clonediam + numbstems + numbinfl ~ geneticdist
+    clonediam ~~ numbstems + numbinfl
+    numbstems ~~ numbinfl
+"
+```
+
+In RTMB, you can see how this means that the Likelihood needs to be a multivariate normal - and thus draw from [our previous discussion of correlated error](https://imachordata.com/posts/20261215_sem_correlated_error_rtmb.html). (Fun fact, I got to this point in writing this bit and then realized I needed to write about correlated error first to make sure what we were doing would make sense). This is great, actually, as it paves the way forward for non-normal indicators, as we can then use copulas if we needed to. 
+
+```{r}
+spartina_saturated <- function(p, data){
+  getAll(data, p)
+
+  ### 
+  # Direct Regressions
+  ###
+  clonediam_hat <- gc *geneticdist + clonediam_int
+
+  numbstems_hat <- gs *geneticdist + numbstems_int
+
+  numbinfl_hat <- gi *geneticdist + numbinfl_int
+  
+  ###
+  # The Covariance Matrix
+  ###
+  sigma_clonediam <- exp(log_sigma_clonediam)
+  sigma_numbstems <- exp(log_sigma_numbstems)
+  sigma_numbinfl <- exp(log_sigma_numbinfl)
+  
+  rho_cs   <- tanh(atanh_rho_cs)
+  rho_ci   <- tanh(atanh_rho_ci)
+  rho_si   <- tanh(atanh_rho_si)
+
+  cs_cov <- rho_cs * sigma_clonediam * sigma_numbstems
+  ci_cov <- rho_ci * sigma_clonediam * sigma_numbinfl
+  si_cov <- rho_si * sigma_numbstems * sigma_numbinfl
+    
+  sigma_mat <- rbind(
+    c(sigma_clonediam^2, cs_cov, ci_cov),
+    c(cs_cov, sigma_numbstems^2, si_cov),
+    c(ci_cov, si_cov, sigma_numbinfl^2)
+  )
+
+  #NLL
+    cbind(clonediam - clonediam_hat, 
+          numbstems - numbstems_hat,
+          numbinfl - numbinfl_hat) %~%
+    dmvnorm(Sigma = sigma_mat)
+  
+}
+```
+
+Well, the matrix was a pain to code, but, otherwise, not so different than what we have done before with correlated error. Note what we're doing with transorming rho so that we can maintain it between -1 and 1 as shown [previously](https://imachordata.com/posts/20261215_sem_correlated_error_rtmb.html#correlated-error-in-rtmb). So now all that remains is some start values and a fit. Wew can even be clever and use values from the first fit for start values to speed convergence. We will start each ` atanh_rho_*` at 0 - no correlation.
+
+```{r}
+# params - using our fit params to help
+spartina_sat_params <- 
+  with(spartina_sem_opt$par |> as.list(),
+  list(
+  gc = dist_performance *pc,
+  gs = dist_performance *ps,
+  gi = dist_performance *pi,
+  
+  clonediam_int = mean(spartina$clonediam),
+  numbstems_int = mean(spartina$numbstems),
+  numbinfl_int = mean(spartina$numbinfl),
+
+  log_sigma_clonediam = log_sigma_clonediam,
+  log_sigma_numbstems = log_sigma_numbstems,
+  log_sigma_numbinfl = log_sigma_numbinfl,
+  
+  # the new rhos
+  atanh_rho_cs = 0,
+  atanh_rho_ci = 0,
+  atanh_rho_si = 0
+
+))
+```
+
+OK, then we fit
+
+```{r}
+# RTMB object
+spartina_saturated_fit <- cmb(spartina_saturated, spartina) |>
+  MakeADFun(spartina_sat_params, 
+                 silent = TRUE)
+
+#optimize
+spartina_sat_opt <- with(spartina_saturated_fit,
+     nlminb(par, fn, gr))
+
+spartina_sat_opt$message
+```
+
+And last, the model comparison!
+
+```{r}
+# first the LRT
+lrt <- 2 * (spartina_sem_opt$objective - 
+              spartina_sat_opt$objective)
+
+# difference in parameters = DF
+df  <- spartina_sat_opt$par|> length() -
+  spartina_sem_opt$par|> length()
+
+data.frame(chisq = lrt, df = df, p = 
+pchisq(lrt, df, lower.tail = FALSE))
+```
+
+Which, hey, let's look at it in lavaan
+
+```{r}
+fitMeasures(fit_lavaan, c("chisq", "df", "pvalue"))
+```
+
+Well then!
+
+Why am I not just fitting a big vcov matrix? You could in this case, but, as you have more interesting model structures - mixed models, non-normal models, etc, you're going to need to do some extra work to create and fit the appropriate saturated model. But, with some thought, you can! 
+
+## What About D-Separation?
+
+D-Separation is trickier. How do we deal with D-sep with DAGs and correlated errors? Fortunately, [@shipleyTestingPiecewiseStructural2021](https://www.tandfonline.com/doi/full/10.1080/10705511.2020.1871355?scroll=top&needAccess=true#abstract) have thought about this. They have a clever procedure to convert a model's DAG into a Mixed Acyclic Graph (MAG) that allows for the construction of a proper basis set. I'm not going to go over it in detail, but in essence, it involves replacing latent variables and correlated errors with either directed or undirected paths depending on what role they play in a model and accounting for additional relationships engendered by the removal. In the case of this model, because this is a regression model, we end up with a MAG that has no basis set. But don't take my word for it! We can use Shipley's `ggm` and `CauseAndCorrelation` packages to examine it.
+
+```{r}
+#| message: true
+#pak::pak(c("ggm", "BillShipley/CauseAndCorrelation"))
+library(ggm)
+library(CauseAndCorrelation)
+
+dist_dag <- DAG(
+  performance ~ geneticdist,
+  clonediam ~ performance,
+  numbstems ~ performance,
+  numbinfl ~ performance
+)
+
+dist_mag <- DAG.to.MAG(dist_dag,
+                       latents = "performance")
+```
+
+So there you can see the MAG - a series of directed relationships between observed variables and new correlations between indicators. Note, in this case, it's our saturated model - because this is just a regression!
+
+Now - what's the basis set of the above?
+
+```{r}
+basiSet.mag(dist_mag)
+```
+
+That's right, null!
+
+But if there HAD been a basis set, we could have then built the appropriate models and evaluated each conditional independence claim as before.
+
+## References

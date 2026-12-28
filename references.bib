@@ -13,3 +13,21 @@ note = {e74572 ECE-2026-08-02287.R1},
 abstract = {ABSTRACT Hierarchical and latent variable models are fundamental in ecology, fisheries science, and epidemiology, but fitting them efficiently relies on automatic differentiation (AD) combined with approximations such as the Laplace approximation. Template Model Builder (TMB) has become a standard tool for this kind of inference in R, but it requires users to write the objective function in C++, which is a potential obstacle for those unfamiliar with it, slows model iteration through compilation, and complicates debugging and simulation. We present RTMB, an R package that exposes the full power of TMB's AD machinery directly from plain R. Users write the joint negative log-likelihood as an ordinary R function; RTMB traces it onto an AD tape and hands the result to TMB's existing optimization, Laplace approximation, and reporting routines. We describe the design of the package, illustrate its use through a worked example, and provide a side-by-side comparison with the equivalent TMB implementation of a theta-logistic state-space population model. The result is a transparent, debuggable, and pedagogically accessible interface to state-of-the-art latent variable inference, with runtime performance comparable to native TMB.},
 year = {2026}
 }
+
+@article{shipleyTestingPiecewiseStructural2021,
+  title = {Testing {{Piecewise Structural Equations Models}} in the {{Presence}} of {{Latent Variables}} and {{Including Correlated Errors}}},
+  author = {Shipley, Bill and Douma, Jacob C.},
+  year = 2021,
+  month = jul,
+  journal = {Structural Equation Modeling: A Multidisciplinary Journal},
+  volume = {28},
+  number = {4},
+  pages = {582--589},
+  publisher = {Routledge},
+  issn = {1070-5511},
+  doi = {10.1080/10705511.2020.1871355},
+  url = {https://doi.org/10.1080/10705511.2020.1871355},
+  urldate = {2026-12-28},
+  abstract = {Path models, expressed as Directed Acyclic Graphs (DAGs), and the testing of such DAGs via a d-sep test, have become popular because they can incorporate complicated data structures that are difficult or impossible to accommodate in classical structural equation modeling. However, d-sep tests cannot accommodate DAGs that include unmeasured (latent) variables. We describe (i) how to convert a DAG with latent variables into an observationally equivalent graph without latents (a Mixed Acyclic Graph, MAG), (ii) how this MAG identifies which latents can/cannot be ignored without changing the causal meaning of the original DAG, and (iii) how to perform the MAG equivalent of a d-sep test.},
+  keywords = {Causal hypothesis,correlated errors,d-sep tests,d-separation,latent variables,m-sep test,m-separation,mixed graphs,structural causal modeling}
+}
