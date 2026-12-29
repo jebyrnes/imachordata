@@ -31,3 +31,24 @@ year = {2026}
   abstract = {Path models, expressed as Directed Acyclic Graphs (DAGs), and the testing of such DAGs via a d-sep test, have become popular because they can incorporate complicated data structures that are difficult or impossible to accommodate in classical structural equation modeling. However, d-sep tests cannot accommodate DAGs that include unmeasured (latent) variables. We describe (i) how to convert a DAG with latent variables into an observationally equivalent graph without latents (a Mixed Acyclic Graph, MAG), (ii) how this MAG identifies which latents can/cannot be ignored without changing the causal meaning of the original DAG, and (iii) how to perform the MAG equivalent of a d-sep test.},
   keywords = {Causal hypothesis,correlated errors,d-sep tests,d-separation,latent variables,m-sep test,m-separation,mixed graphs,structural causal modeling}
 }
+
+@article{monnahanNoUturnSamplingFast2018,
+  title = {No-{{U}}-Turn Sampling for Fast {{Bayesian}} Inference in {{ADMB}} and {{TMB}}: {{Introducing}} the Adnuts and Tmbstan {{R}} Packages},
+  shorttitle = {No-{{U}}-Turn Sampling for Fast {{Bayesian}} Inference in {{ADMB}} and {{TMB}}},
+  author = {Monnahan, Cole C. and Kristensen, Kasper},
+  year = 2018,
+  month = may,
+  journal = {PLOS ONE},
+  volume = {13},
+  number = {5},
+  pages = {e0197954},
+  publisher = {Public Library of Science},
+  issn = {1932-6203},
+  doi = {10.1371/journal.pone.0197954},
+  url = {https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0197954},
+  urldate = {2026-12-29},
+  abstract = {Statistical inference is a widely-used, powerful tool for learning about natural processes in diverse fields. The statistical software platforms AD Model Builder (ADMB) and Template Model Builder (TMB) are particularly popular in the ecological literature, where they are typically used to perform frequentist inference of complex models. However, both lack capabilities for flexible and efficient Markov chain Monte Carlo (MCMC) integration. Recently, the no-U-turn sampler (NUTS) MCMC algorithm has gained popularity for Bayesian inference through the software Stan because it is efficient for high dimensional, complex hierarchical models. Here, we introduce the R packages adnuts and tmbstan, which provide NUTS sampling in parallel and interactive diagnostics with ShinyStan. The ADMB source code was modified to provide NUTS, while TMB models are linked directly into Stan. We describe the packages, provide case studies demonstrating their use, and contrast performance against Stan. For TMB models, we show how to test the accuracy of the Laplace approximation using NUTS. For complex models, the performance of ADMB and TMB was typically within +/- 50\% the speed of Stan. In one TMB case study we found inaccuracies in the Laplace approximation, potentially leading to biased inference. adnuts provides a new method for estimating hierarchical ADMB models which previously were infeasible. TMB users can fit the same model in both frequentist and Bayesian paradigms, including using NUTS to test the validity of the Laplace approximation of the marginal likelihood for arbitrary subsets of parameters. These software developments extend the available statistical methods of the ADMB and TMB user base with no additional effort by the user.},
+  langid = {english},
+  keywords = {Approximation methods,Bayesian method,Community ecology,Computer software,Markov models,Monte Carlo method,Software tools,Statistical inference}
+}
+

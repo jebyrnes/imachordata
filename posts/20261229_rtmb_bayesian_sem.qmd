@@ -1,0 +1,327 @@
+---
+title: "Full Luxury Bayesian SEM with RTMB and tmbstan"
+
+author: "Jarrett Byrnes"
+date: '2026-12-29'
+warning: false
+toc: true
+bibliography: "../references.bib"
+
+
+categories:
+- R
+- statistics
+- RTMB
+
+keywords:
+- R
+- RTMB
+---
+
+This exploration into using RTMB for Structural Equation Modeling has been a hoot. But, one goal I've always tried to hit is Fully Automated Luxury G- I mean, Fully Automated Luxury Bayesian Structural Equation Modeling. I wrote a little bit on how to do [SEM with brms last year](https://jebyrnes.github.io/bayesian_sem/bayesian_sem.html#latent-variables) while procasticoding (which, honestly, this series arises out of as well). 
+
+## Bayes and TMB
+
+And, given that [tmbstan](https://github.com/kaskr/tmbstan) can turn other objects created with TMB - such as those from glmmTMB and sdmTMB into full Bayesian fits, we should be able to do so as here. Well, because of that, and the author of both tmbstan and RTMB is the same person. HA! 
+
+Oh, and check out [@monnahanNoUturnSamplingFast2018](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0197954) for the deep dive details!
+
+There is a vignette in tmbstan showing how to take an object created by `MakeADFun()` and just putting it into a call by `tmbstan()` and... it just works. The only big difference is you need to `REPORT()` things out to get their posterior. Here's an example.
+
+```{r}
+#| message: false
+#| warning: false
+library(RTMB)
+library(tmbstan)
+library(dplyr)
+
+penguins_clean <- na.omit(penguins) # get rid of NAs
+
+linreg_params <- list(intercept = 0,     # starting guesses
+              body_mass_slope = 0,
+              logsigma = log(sd(penguins_clean$bill_len))) #seems reasonable if all was flat!
+
+linreg <- function(p){
+  getAll(penguins_clean, p) # so we can stop using $
+  
+  # a transformed parameter
+  sigma <- exp(logsigma)
+  REPORT(sigma) 
+  
+  # What are we observing for later sims
+  bill_len <- OBS(bill_len)
+  
+  # model for DGP and output those fitted values
+  bill_len_hat <- intercept + body_mass_slope * body_mass
+  REPORT(bill_len_hat)
+  
+  # EGP
+  pointwise_ll <- dnorm(bill_len, 
+              mean = bill_len_hat, 
+              sd = exp(logsigma), log = TRUE)
+
+  # turn that into a negative log-likelihood
+  nll <- -1 * sum(pointwise_ll)
+
+  # return
+  nll
+}
+
+linreg_obj <- MakeADFun(linreg, 
+                        linreg_params, 
+                        silent = TRUE)
+
+# fit using tmbstan
+linreg_stan <- tmbstan(linreg_obj, chains = 1)
+
+class(linreg_stan)
+traceplot(linreg_stan)
+
+```
+
+It's just a stanfit object!
+
+But, wait, where did those reported variables go? To access them, you need to use the posterior draws and our RTMB object in concert. It's a little weird, but, you can do it!
+
+```{r}
+post <- as.matrix(linreg_stan)
+linreg_obj$report(post[1,])$sigma
+```
+
+I'm not outputting the hat values as they're rather long - but you could! 
+
+Wrap some of this in a nice `lapply()` or somesuch, and, Bob's your uncle, you can get all of the derived quantities you want.
+
+## OK, But Show Us the Bayesian SEM Already! With Priors!
+
+All right, all right, calm down. I knew a little linear regression wouldn't calm you. Let's take the *Spartina* example - where genetic distance affects the latent of performance - from before. Now, you'll note that I have a bunch of scaled variables when I load the data. That's actually from [here](https://jebyrnes.github.io/bayesian_sem/bayesian_sem.html#latent-variables) where I mucked about with latent variables and `brms`. I found it helped make priors simpler and sped convergence.
+
+So, let's rewrite that model with the scaled variables. I'm also going to hold to the unstandardized parameterization of `performance` - fixing its variance - rather than fixing one of the loadings to 1. 
+
+Given that our indicators have also all been scaled, that means their intercepts are 0, so that's three less parameters to estimate.
+
+I'm also going to do something kinda funky here - if we look at our three indicators, they positively covary. So, let's say I want them to be positive - all the same sign. To ensure that, I'm going to sample for the log of each coefficient - that way, I always exponentiate and it's always positive.
+
+Why do this? Well, I'll admit, I didn't at first, and noticed that the traceplot showed that coefficients stayed either positive or negative - basically, across chains there were two mirror images. The fun of sampling from a posterior! Logging stabilizes that a great deal more (change the code and see the traceplot it gives you - it's fun!)
+
+```{r}
+spartina <- readr::read_csv("https://raw.githubusercontent.com/jebyrnes/semclass/refs/heads/master/files/data/TravisDataForLVExample.csv") |>
+  mutate(numbstems_s = scale(numbstems),
+         clonediam_s = scale(clonediam),
+         numbinfl_s = scale(numbinfl),
+         meanht_s = scale(meanht),
+         meanwidth_s = scale(meanwidth),
+         geneticdist_s = scale(geneticdist)
+  )
+
+# function using data
+spartina_sem <- function(p, data){
+  getAll(data, p)
+
+  ### 
+  # Latent Variable Indicator Equations
+  ###
+  sigma_clonediam <- exp(log_sigma_clonediam)
+  sigma_numbstems <- exp(log_sigma_numbstems)
+  sigma_numbinfl <- exp(log_sigma_numbinfl)
+  REPORT(sigma_clonediam);  REPORT(sigma_numbstems); REPORT(sigma_numbinfl);
+
+  # coefs
+  pc <- exp(log_pc)
+  ps <- exp(log_ps)
+  pi <- exp(log_pi)
+  
+  # latent variable indicators - now with hats
+  clonediam_hat <- pc *performance 
+  clonediam_s %~% 
+    dnorm(clonediam_hat, sigma_clonediam)
+  
+  numbstems_hat <- ps *performance 
+  numbstems_s  %~% 
+    dnorm(numbstems_hat, sigma_numbstems)
+  
+  numbinfl_hat <- pi *performance 
+  numbinfl_s  %~% 
+    dnorm(numbinfl_hat, sigma_numbinfl)
+  
+  ###
+  # The LV itself
+  ###
+  # fixed coefs to make this identified
+  performance_sigma <- 1
+
+  ###
+  # The Effect of Genetic Distance on Performance
+  ###
+  performance_hat <- dist_performance * geneticdist_s
+  performance %~% dnorm(performance_hat, performance_sigma)
+  
+  ##
+  # reports!
+  ##
+  REPORT(performance_sigma); REPORT(performance_hat); 
+
+
+  
+}
+```
+
+This scaling also simplifies choices for start values. We'll scale down the indicator loadings as, 1 is pretty big on a standardized scale!
+
+```{r}
+# params
+spartina_params <- list(
+  log_pc = log(0.5),
+  log_ps = log(0.5),
+  log_pi = log(0.5),
+  
+  
+  log_sigma_clonediam = 0,
+  log_sigma_numbstems = 0,
+  log_sigma_numbinfl = 0,
+  performance = rep(0, nrow(spartina)),
+  
+  dist_performance = 1
+
+)
+```
+
+We can fit this as above. However, we do not need to specify the random argument, as tmbstan doesn't really care.
+
+```{r}
+#| message: false
+#| warning: false
+#| results: hide
+
+# here we go
+cmb <- function(f, d) function(p) f(p, d)
+
+# RTMB object
+spartina_sem_obj <- cmb(spartina_sem, spartina) |>
+  MakeADFun(spartina_params)
+
+spartina_sem_fit <- tmbstan(spartina_sem_obj, chains = 4)
+
+traceplot(spartina_sem_fit)
+```
+
+OK........ that's still not great! Things are all over the place, and not converging.
+
+```{r}
+s <- rstan::summary(spartina_sem_fit)$summary
+s[1:5, c("Rhat", "n_eff")]
+```
+
+Latent variable models can be hard to sample - especially with FLAT PRIORS.  That's right, we wanna wrap this baby up in priors!
+
+## OK, TELL US HOW TO PUT A PRIOR IN ALLREADY
+
+There's a nice little github issue on [how to put a prior into an RTMB object](https://github.com/kaskr/tmbstan/issues/29) - basically, subtract a prior of the parameter from the nll. But, given the `%~%` notation we've been using, there's an even slicker way to do that - define each parameter's prior in a block of the model.  For example
+
+```
+  log_pc %~% dnorm(0, 1)
+  log_ps %~% dnorm(0, 1)
+```
+
+Just, right there, as a part of the model. This gives us a nice prior, centered on 0 with an SD Of 1. Let's see if that helps.
+
+
+```{r}
+# NOW WITH PRIORS!
+spartina_sem <- function(p, data){
+  getAll(data, p)
+
+  ###
+  # Priors
+  ###
+  log_pc %~% dnorm(0, 1)
+  log_ps %~% dnorm(0, 1)
+  log_pi %~% dnorm(0, 1)
+  dist_performance %~% dnorm(0, 1)
+  log_sigma_clonediam %~% dnorm(0, 1)
+  log_sigma_numbstems %~% dnorm(0, 1)
+  log_sigma_numbinfl %~% dnorm(0, 1)
+  
+  ### 
+  # Latent Variable Indicator Equations
+  ###
+  sigma_clonediam <- exp(log_sigma_clonediam)
+  sigma_numbstems <- exp(log_sigma_numbstems)
+  sigma_numbinfl <- exp(log_sigma_numbinfl)
+  REPORT(sigma_clonediam);  REPORT(sigma_numbstems); REPORT(sigma_numbinfl);
+
+  # coefs
+  pc <- exp(log_pc)
+  ps <- exp(log_ps)
+  pi <- exp(log_pi)
+  
+  # latent variable indicators - now with hats
+  clonediam_hat <- pc *performance 
+  clonediam_s %~% 
+    dnorm(clonediam_hat, sigma_clonediam)
+  
+  numbstems_hat <- ps *performance 
+  numbstems_s  %~% 
+    dnorm(numbstems_hat, sigma_numbstems)
+  
+  numbinfl_hat <- pi *performance 
+  numbinfl_s  %~% 
+    dnorm(numbinfl_hat, sigma_numbinfl)
+  
+  ###
+  # The LV itself
+  ###
+  # fixed coefs to make this identified
+  performance_sigma <- 1
+
+  ###
+  # The Effect of Genetic Distance on Performance
+  ###
+  performance_hat <- dist_performance * geneticdist_s
+  performance %~% dnorm(performance_hat, performance_sigma)
+  
+  ##
+  # reports!
+  ##
+  REPORT(performance_sigma); REPORT(performance_hat); 
+
+
+  
+}
+```
+
+OK, and away we go!
+
+```{r}
+#| message: false
+#| warning: false
+#| results: hide
+
+# here we go
+cmb <- function(f, d) function(p) f(p, d)
+
+# RTMB object
+spartina_sem_obj <- cmb(spartina_sem, spartina) |>
+  MakeADFun(spartina_params, 
+                            silent = TRUE)
+
+spartina_sem_fit <- tmbstan(spartina_sem_obj, 
+                            chains = 4, 
+                            silent = TRUE)
+
+traceplot(spartina_sem_fit)
+
+```
+
+```{r}
+s <- rstan::summary(spartina_sem_fit)$summary
+s[1:5, c("Rhat", "n_eff")]
+```
+
+Perfect? No. Some tuning obviously still needed - or run for longer. But far far faaaar better now that we have priors locking the whole thing down. Standardizing might be helpful. [Gamma priors have also been shown to be helpful in SEMs](https://arxiv.org/abs/2301.08667). That's how they do in [blavaan](https://www.jstatsoft.org/article/view/v085i04). But that's small potatoes. 
+
+## Where Do We Go.... FROM HERE!!
+
+At this point, you can see the proof of concept, AND, incoporating what we've done before, you can see how you can build direct, indirect, and total effects into your model, simulation runs, and more. I'll admit, doing full posterior simulations of novel scenarios on a Bayesian SEM with latent variables fit using RTMB and tmbstan will be.... challenging, but, by no means impossible, and the uncertainty propogation comes for free! So I encourage it!
+
+Happy hunting, and I hope to see some cool examples from y'all!

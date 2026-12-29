@@ -229,6 +229,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/posts/20261229_rtmb_bayesian_sem.html",
       "/posts/20261228_sem_with_latents_rtmb.html",
       "/posts/20261215_sem_correlated_error_rtmb.html",
       "/posts/20261202_sem_simulation.html",
